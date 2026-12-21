@@ -93,6 +93,16 @@ flowchart LR
 | `str` ≈ `std::shared_ptr<const std::string>` | 1. 传参不拷贝，但 **Python 切片 `s[a:b]` 会拷贝分配新 `str` 对象**，不像 C++ `std::string_view` 那样零拷贝！<br>2. `.strip()` 永远返回新字符串，不原地改原串。 | 写 `line.strip()` 却忘了接返回值，后续判断的还是带换行符和空格的原字符串。 |
 | 列表推导式 `[...]` ≈ C++20 `std::views` 管道 | **最关键差异：求值时机完全相反！** Python `[...]` 是**立刻求值（eager）**并一次性在堆上分配整个 `list`；C++ `std::views` 是**惰性求值（lazy）**，遍历到才算。 | 处理 50MB+ 大日志时，`[line.strip() for line in f]` 会瞬间把整文件吃进内存；大文件要改用**生成器表达式** `(line.strip() for line in f)` 或逐行 `for` 流式处理。 |
 
+### 💡 延伸补充：如果我想在 Python 中“传参拷贝”怎么做？
+
+在 Python 中，函数传参本质上是**按对象引用传递（pass-by-object-reference）**。是否需要显式拷贝，完全取决于传入对象是**不可变（immutable）**还是**可变（mutable）**：
+
+1. **不可变对象（`str` / `int` / `tuple`）——通常不需要拷贝**：
+   传参只传递指针引用，但因对象不可原地修改，调用方的数据天生安全。由于 Python 字符串驻留优化，`s[:]` 或 `str(s)` 往往仍返回原对象；除非做底层内存测试（如用 `"".join(s)` 强制分配新对象），日常工程完全无需拷贝。
+2. **可变对象（`list` / `dict`）——显式拷贝以模拟 C++ 按值传参**：
+   - **浅拷贝（单层隔离）**：调用时传 `my_list.copy()`、`my_dict.copy()` 或切片 `my_list[:]`。
+   - **深拷贝（多层嵌套彻底隔离）**：使用 `import copy` 后传 `copy.deepcopy(my_nested_dict)`。
+
 ---
 
 ## 三、 未见现象验证（巩固闭环）
