@@ -1,0 +1,117 @@
+[
+  {
+    "id": "KB-001",
+    "title": "CreateProcessW 返回 win32_err=5 (ERROR_ACCESS_DENIED) 导致游戏无法拉起",
+    "symptoms": [
+      "游戏点击启动后立刻闪退或无响应",
+      "日志出现 CreateProcessW failed 且 win32_err=5",
+      "exit_code=109"
+    ],
+    "keywords": [
+      "CreateProcessW",
+      "win32_err=5",
+      "ERROR_ACCESS_DENIED",
+      "109",
+      "StarGameClient.exe",
+      "杀软",
+      "权限"
+    ],
+    "root_cause": "Windows 安全软件（Windows Defender / 360 / 火绒 / 企业 EDR）拦截或隔离了 StarGameClient.exe，或当前普通权限账户对安装目录缺少执行 ACL 权限。",
+    "resolution": "1) 检查安全软件隔离区并把游戏安装目录加入白名单；2) 确认 StarGameClient.exe 属性未被只读/权限锁定；3) 尝试以管理员权限运行启动器。"
+  },
+  {
+    "id": "KB-002",
+    "title": "旧版配置 render_backend=dx9_legacy 触发 err_code=2003",
+    "symptoms": [
+      "版本更新后游戏完全起不来",
+      "日志报 Failed to parse config key 'render_backend'",
+      "err_code=2003",
+      "exit_code=102"
+    ],
+    "keywords": [
+      "render_backend",
+      "dx9_legacy",
+      "2003",
+      "err_code=2003",
+      "launcher.json",
+      "102"
+    ],
+    "root_cause": "Launcher v2.4 起已下线 dx9_legacy 渲染后端，仅允许 dx11 或 dx12，但升级时未自动迁移用户本地 AppData 下的旧配置文件。",
+    "resolution": "1) 将 launcher.json 中的 render_backend 改为 dx11 或 dx12，或删除 launcher.json 让程序重建默认配置；2) 研发侧建议在 ConfigManager::ValidateRenderBackend 中加入旧值自动回退迁移逻辑。"
+  },
+  {
+    "id": "KB-003",
+    "title": "AntiCheat IPC 握手阶段无报错静默卡死",
+    "symptoms": [
+      "游戏一直起不来，界面长期转圈或卡死无反应",
+      "日志中没有 ERROR 行，停在 Waiting for AntiCheat IPC handshake ready signal..."
+    ],
+    "keywords": [
+      "AntiCheat",
+      "IPC",
+      "WaitForSingleObject",
+      "INFINITE",
+      "handshake",
+      "pipe",
+      "卡死",
+      "StarAntiCheatSvc"
+    ],
+    "root_cause": "上次异常退出残留的 StarAntiCheatSvc 进程占用了命名管道 \\\\.\\pipe\\StarGame_AC_IPC 导致无法发出 ready 事件；且源码 WaitForAntiCheatIpc 使用 WaitForSingleObject(..., INFINITE) 无限阻塞且无超时兜底，表现为无任何报错的静默卡死。",
+    "resolution": "1) 在任务管理器结束残留的 StarAntiCheatSvc.exe 进程或重启电脑后重试；2) 研发侧应将 INFINITE 改为有限超时（如 15000ms），超时后打印错误日志并尝试重启反作弊服务。"
+  },
+  {
+    "id": "KB-004",
+    "title": "双显卡集显优先或旧驱动触发 DXGI_ERROR_UNSUPPORTED (0x887A0004)",
+    "symptoms": [
+      "启动到图形初始化阶段报错退出",
+      "D3D11CreateDevice failed, hr=0x887A0004",
+      "exit_code=105"
+    ],
+    "keywords": [
+      "D3D11CreateDevice",
+      "0x887A0004",
+      "DXGI_ERROR_UNSUPPORTED",
+      "Intel",
+      "Graphics",
+      "11_1",
+      "105",
+      "显卡"
+    ],
+    "root_cause": "RenderInit::ProbeGraphicsDevice 默认枚举 DXGI 0 号适配器（双显卡笔记本上常为核显）且硬性要求 D3D_FEATURE_LEVEL_11_1（无 11_0 降级回退），在老旧核显或过期驱动上返回 DXGI_ERROR_UNSUPPORTED (0x887A0004)。",
+    "resolution": "1) 在 Windows 图形设置或显卡控制面板将启动器和 StarGameClient.exe 指定为高性能独立显卡，并更新核显/独显驱动；2) 研发侧应在探测设备时按高性能 GPU 排序并补充 11_0 特性级别降级。"
+  },
+  {
+    "id": "KB-005",
+    "title": "系统缺少 VC++ 运行库导致 DLL 加载失败 (err_code=3001)",
+    "symptoms": [
+      "提示缺少 vcruntime140.dll 或 d3dcompiler_47.dll",
+      "Missing required runtime library, err_code=3001"
+    ],
+    "keywords": [
+      "vcruntime140.dll",
+      "d3dcompiler_47.dll",
+      "3001",
+      "ERR_MISSING_DLL",
+      "运行库"
+    ],
+    "root_cause": "目标 Windows 系统未安装 Visual C++ Redistributable 2015-2022 (x64) 或 DirectX 运行时组件。",
+    "resolution": "安装最新版 Microsoft Visual C++ Redistributable (x64) 并修复 DirectX 运行库。"
+  },
+  {
+    "id": "KB-006",
+    "title": "CDN 心跳超时刷屏但并非启动失败直接原因",
+    "symptoms": [
+      "日志里存在大量 WARN [Network] CDN mirror heartbeat timeout, retrying...",
+      "实际可能继续进入后续初始化阶段"
+    ],
+    "keywords": [
+      "CDN",
+      "heartbeat",
+      "timeout",
+      "Network",
+      "刷屏"
+    ],
+    "root_cause": "网络心跳探测超时属于非阻塞告警（WARN），在本地已有完整客户端文件时不一定会中断启动，排查时需区分噪音告警与真正的终端阻塞点。",
+    "resolution": "检查本机代理/防火墙是否拦截 CDN 端口，同时务必继续排查告警之后真正导致中断或卡死的阶段。"
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "EVAL-001",
+    "log_path": "sample_logs/case1_access_denied.log",
+    "symptom": "游戏一直起不来，点击启动没有弹出游戏窗口",
+    "expected_source_file": "src/game_launcher.cpp",
+    "expected_category": "权限或安全软件拦截",
+    "expected_kb_id": "KB-001",
+    "expected_keywords": ["CreateProcessW", "win32_err=5", "ERROR_ACCESS_DENIED"]
+  },
+  {
+    "id": "EVAL-002",
+    "log_path": "sample_logs/case2_config_corrupt.log",
+    "symptom": "更新新版本之后游戏一直起不来",
+    "expected_source_file": "src/config_manager.cpp",
+    "expected_category": "配置损坏或版本不兼容",
+    "expected_kb_id": "KB-002",
+    "expected_keywords": ["render_backend", "dx9_legacy", "2003"]
+  },
+  {
+    "id": "EVAL-003",
+    "log_path": "sample_logs/case3_silent_hang.log",
+    "symptom": "游戏一直起不来，卡在启动界面一直转圈",
+    "expected_source_file": "src/game_launcher.cpp",
+    "expected_category": "同步阻塞或死锁",
+    "expected_kb_id": "KB-003",
+    "expected_keywords": ["WaitForSingleObject", "INFINITE", "AntiCheat"]
+  },
+  {
+    "id": "EVAL-004",
+    "log_path": "sample_logs/case4_dxgi_unsupported.log",
+    "symptom": "启动器打开后一会就退出，游戏起不来",
+    "expected_source_file": "src/render_init.cpp",
+    "expected_category": "图形驱动或硬件兼容",
+    "expected_kb_id": "KB-004",
+    "expected_keywords": ["D3D11CreateDevice", "0x887A0004", "11_1"]
+  }
+]

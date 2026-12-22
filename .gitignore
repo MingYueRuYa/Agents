@@ -1,0 +1,50 @@
+# 参考电子书与大体积资料（防误提交版权书与大文件）
+*.pdf
+*.epub
+
+# 密钥与本地环境变量（保留模板文件）
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# 本地模型权重、推理缓存与向量数据库
+models/
+*.gguf
+*.onnx
+*.safetensors
+*.bin
+*.pt
+*.pth
+qdrant_storage/
+chroma_db/
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Python 运行环境与缓存
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# 日志与临时评测输出
+*.log
+logs/
+eval/outputs/
+
+# IDE 与操作系统临时文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp

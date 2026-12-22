@@ -1,0 +1,132 @@
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+DAY_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = DAY_DIR.parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.code_tools import CodeToolbox  # noqa: E402
+
+
+def _load_target(use_solution: bool):
+    file_path = DAY_DIR / ("solution.py" if use_solution else "exercise.py")
+    mod_name = f"{DAY_DIR.name}_{'solution' if use_solution else 'exercise'}"
+    spec = importlib.util.spec_from_file_location(mod_name, file_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"无法加载模块: {file_path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[mod_name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def run_verification(use_solution: bool = False) -> tuple[str, str]:
+    try:
+        target = _load_target(use_solution)
+        toolbox = CodeToolbox(PROJECT_ROOT / "sample_cpp_project")
+
+        registry = {
+            "match_log_to_source": toolbox.match_log_to_source,
+            "read_code": toolbox.read_code,
+        }
+
+        def scripted_llm(messages: list[dict]) -> dict:
+            tool_msgs = [m for m in messages if m.get("role") == "tool"]
+            if len(tool_msgs) == 0:
+                return {
+                    "role": "assistant",
+                    "content": "",
+                    "tool_calls": [
+                        {
+                            "id": "call_1",
+                            "type": "function",
+                            "function": {
+                                "name": "match_log_to_source",
+                                "arguments": json.dumps(
+                                    {"log_line": "[INFO] [Launcher] Waiting for AntiCheat IPC handshake ready signal..."}
+                                ),
+                            },
+                        }
+                    ],
+                }
+            if len(tool_msgs) == 1:
+                hits = json.loads(tool_msgs[0]["content"])
+                return {
+                    "role": "assistant",
+                    "content": "",
+                    "tool_calls": [
+                        {
+                            "id": "call_2",
+                            "type": "function",
+                            "function": {
+                                "name": "read_code",
+                                "arguments": json.dumps(
+                                    {
+                                        "file_path": hits[0]["file"],
+                                        "start_line": hits[0]["line"],
+                                        "end_line": hits[0]["line"] + 20,
+                                    }
+                                ),
+                            },
+                        }
+                    ],
+                }
+            code_text = tool_msgs[-1]["content"]
+            assert "WaitForSingleObject" in code_text
+            return {
+                "role": "assistant",
+                "content": "根因定位：src/game_launcher.cpp 调用 WaitForSingleObject(..., INFINITE) 造成无限阻塞。",
+            }
+
+        answer, steps = target.run_agent_loop(
+            llm_fn=scripted_llm,
+            initial_messages=[{"role": "user", "content": "游戏卡死，日志无报错"}],
+            tool_registry=registry,
+            max_steps=5,
+        )
+        assert steps == 3, f"期望 3 步结束，实际 {steps} 步"
+        assert "WaitForSingleObject" in answer
+
+        # 验证最大步数熔断器
+        def infinite_tool_llm(_msgs: list[dict]) -> dict:
+            return {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [
+                    {
+                        "id": "loop",
+                        "type": "function",
+                        "function": {"name": "read_code", "arguments": '{"file_path":"src/main.cpp","start_line":1,"end_line":5}'},
+                    }
+                ],
+            }
+
+        breaker_ans, breaker_steps = target.run_agent_loop(
+            llm_fn=infinite_tool_llm,
+            initial_messages=[{"role": "user", "content": "test"}],
+            tool_registry=registry,
+            max_steps=2,
+        )
+        assert breaker_ans == "MAX_STEPS_REACHED" and breaker_steps == 2
+        return "passed", "✅ Day 10 通关！你已手写出完整的 Tool-Calling 多步 Agent 核心循环。"
+    except NotImplementedError as exc:
+        return "todo", f"⏳ 尚未完成：{exc}"
+    except AssertionError as exc:
+        return "failed", f"❌ 验收未通过：{exc}"
+    except Exception as exc:
+        return "failed", f"❌ 运行出错 ({type(exc).__name__})：{exc}"
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--solution", action="store_true")
+    args = parser.parse_args()
+    status, msg = run_verification(use_solution=args.solution)
+    print(msg)
+    raise SystemExit(0 if status == "passed" else (2 if status == "todo" else 1))
