@@ -95,3 +95,86 @@ python practice.py day2 --solution # 对照参考答案
 ```
 
 **3 行笔记**：① 判别 vs 生成分水岭是是否合成开放新序列；② `@dataclass` 无运行期类型检查；③ 明天做 Day 03 会话切分与 RLE 折叠。
+
+
+### 深度拆解：`@dataclass` 与 C++ `struct` 的底层差异
+
+> **一句话总结（C++ 视角翻译）**：Python 的 `@dataclass` 不是栈上的 `struct Value`，它更接近于 **`std::shared_ptr<std::unordered_map<std::string, std::any>>`** 的语法糖——拿指针指来指去、内存散落在堆上，而且运行期不管类型塞什么都能装。
+
+#### 1. 语义与校验差异
+
+1. **非连续值内存（指针字典 vs 紧凑内存块）**：Python 中万物皆堆对象（`PyObject`）。一个 `ParsedLog` 实例默认只维护一个哈希字典（`__dict__`），里面存的全是指向堆上其他对象的**指针（引用）**。`int` 对象、`str` 对象各自散落在堆内存的不同角落，开销远大于 C++ `struct`。
+   - *补充优化*：Python 3.10+ 加上 `@dataclass(slots=True)` 可把底层的哈希字典替换成固定大小的指针数组，省去字典开销，但数组里存的依然是指向堆对象的指针，并非 C++ 的纯值连续内存。
+2. **Type Hints 运行期不校验（“君子协定” vs 编译器强制）**：`line_no: int` 只是给 IDE 和静态检查工具（如 `mypy`、`pyright`）看的元数据注解，Python 解释器在运行时完全无视它（如 `ParsedLog(line_no="abc", ...)` 运行期完全合法且不抛异常）。运行期强校验与类型转换需依赖 **Pydantic**（`BaseModel`）。
+3. **赋值是浅引用（指针别名 vs 拷贝构造/`operator=`）**：
+   - `b = a` 不会触发拷贝构造，而是让 `b` 和 `a` 指向堆上**同一个** `ParsedLog` 实例，改 `b.line_no` 会同步改变 `a.line_no`。
+   - 即使使用 `copy.copy(a)` 或 `dataclasses.replace(a)` 复制外壳，内部可变成员（如 `list` / `dict`）依然共享同一块堆内存（彻底隔离需用 `copy.deepcopy`）。
+
+#### 2. 底层内存拓扑与寻址对比图
+
+**① C++ `struct ParsedLog`（纯值连续内存 / 零间接寻址）**
+
+以 MSVC x64 Release（`sizeof(std::string) == 32`，含 16B SSO 小字符串缓冲区）为例，结构体是一块物理连续的紧凑内存（136 Bytes）：
+
+```text
+[ 栈 / vector 连续内存块 (136 Bytes, Cache Line 友好) ]
++------------------+-----------------------------------+-----------------------------------+
+| line_no (4B)+Pad | pid: std::string (32B, SSO 内联)  | level: std::string (32B, SSO 内联)| ...
+|       42         | ['4','8','1','2','\0', ... ]      | ['E','R','R','O','R','\0', ... ]  |
++------------------+-----------------------------------+-----------------------------------+
+  ▲ 读字段 = 基地址 + 编译期常量偏移（如 [rcx + 0], [rcx + 8]），一次内存访问直接拿到值！
+```
+
+**② Python 默认 `@dataclass`（哈希表 `__dict__` + 全员堆对象）**
+
+在 64 位 CPython 中，连整数 `42` 也是独立堆分配的 `PyLongObject`（28 Bytes）。默认读取字段需 **两次指针跳转 + 一次哈希查找**：
+
+```text
+[ 变量名 log ] (8B 指针)
+      │
+      ▼  (第 1 次跳转：找实例外壳)
+[ 堆地址 0x1000: ParsedLog 实例 (PyObject Header + __dict__ 指针 ≈ 48B) ]
+  ├── ob_refcnt (8B) / ob_type (8B)
+  └── __dict__ 指针 (8B) ──┐
+                           ▼  (第 2 次跳转：查哈希字典 PyDictObject ≈ 232B+)
+             [ 堆地址 0x2040: __dict__ 哈希表 ]
+               ├── Hash("line_no") : 0x7F01 ──────┐
+               ├── Hash("pid")     : 0x8A90 ────┐ │
+               ├── Hash("level")   : 0x5C10 ──┐ │ │
+               └── ...                        │ │ │ (第 3 次跳转：散落在堆各处的真实值对象)
+                                              │ │ ▼
+      ┌───────────────────────────────────────┘ │ [ 堆 0x7F01: PyLongObject (28B) ]
+      │                                         │   ob_refcnt | ob_type | val = 42
+      │                                         ▼
+      │                                       [ 堆 0x8A90: PyUnicodeObject (53B) ]
+      ▼                                         ob_refcnt | ob_type | "4812"
+    [ 堆 0x5C10: PyUnicodeObject (54B) ]
+      ob_refcnt | ob_type | "ERROR"
+```
+
+**③ Python `@dataclass(slots=True)`（定长指针数组 + 全员堆对象）**
+
+砍掉臃肿的 `__dict__` 哈希表，把字段指针直接内联在实例头部后面（类似 `PyObject* fields[5]`），但槽位里装的依然是指针：
+
+```text
+[ 变量名 log ] (8B 指针)
+      │
+      ▼  (第 1 次跳转：实例本体 = Header + 定长指针槽位，共约 56~72B，无 __dict__！)
+[ 堆地址 0x3000: ParsedLog 实例 (slots=True) ]
+  +--------------------+--------------------+-----------+-----------+-----------+-----+
+  | PyObject Header    | slot[0] (line_no)  | slot[1]   | slot[2]   | slot[3]   | ... |
+  | refcnt(8) | type(8)| 0x7F01 (8B 指针)   | 0x8A90    | 0x5C10    | 0x9B20    |     |
+  +--------------------+--------------------+-----------+-----------+-----------+-----+
+                            │                    │           │
+                            │ (第 2 次跳转：按偏移量 O(1) 取指针，但目标对象仍在堆各处)
+                            ▼                    ▼           ▼
+                     [ 堆 0x7F01 ]        [ 堆 0x8A90 ]  [ 堆 0x5C10 ]
+                     PyLong(42, 28B)      PyStr("4812")  PyStr("ERROR")
+```
+
+| 维度 | C++ `struct` | Python `@dataclass` (默认) | Python `@dataclass(slots=True)` |
+| :--- | :--- | :--- | :--- |
+| **实例自身结构** | 纯值字段紧密排列 | `PyObject` 头 + `__dict__` 指针 | `PyObject` 头 + **定长指针数组** |
+| **访问 `log.line_no` 路径** | `基址 + 常量偏移`（0 次追指针） | `实例 -> __dict__ -> 哈希表 -> PyLong` | `实例 + 槽位偏移 -> PyLong` |
+| **单实例总内存量级** | ~136 Bytes（SSO 命中时） | ~520+ Bytes（字典占大头） | ~300 Bytes（省掉 ~230B 字典） |
+| **CPU Cache 亲和度** | **极高**（1~2 条 Cache Line 读完） | **极差**（每次追指针都可能 Cache Miss） | **一般**（槽位连续，但值对象仍分散） |
