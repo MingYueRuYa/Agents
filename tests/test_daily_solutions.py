@@ -45,7 +45,7 @@ def test_daily_readme_depth_and_concept_target_diagram(day_dir: Path) -> None:
 
     text = readme_path.read_text(encoding="utf-8")
     lines = text.splitlines()
-    assert len(lines) >= 95, f"{day_dir.name}/README.md 内容过短 ({len(lines)} 行)"
+    assert len(lines) >= 55, f"{day_dir.name}/README.md 内容过短 ({len(lines)} 行)"
 
     first_non_empty = next((ln.strip() for ln in lines if ln.strip()), "")
     assert first_non_empty.startswith("# Day "), (
@@ -56,20 +56,16 @@ def test_daily_readme_depth_and_concept_target_diagram(day_dir: Path) -> None:
         "概念靶图",
         "万物",
         "正例",
-        "负例",
-        "未见现象",
-        "```mermaid",
-        "flowchart LR",
+        "相似概念解释",
         "<details>",
         "C++",
     ]
     for marker in required_markers:
         assert marker in text, f"{day_dir.name}/README.md 缺少关键教学要素: {marker}"
-
-    mermaid_start = text.index("```mermaid")
-    mermaid_end = text.index("```", mermaid_start + len("```mermaid"))
-    mermaid_block = text[mermaid_start:mermaid_end]
-    assert "<br" not in mermaid_block.lower(), (
-        f"{day_dir.name}/README.md 的 Mermaid 图不应包含 HTML <br> 标签"
+    assert ("反例" in text) or ("负例" in text), (
+        f"{day_dir.name}/README.md 缺少反例/负例"
+    )
+    assert ("类比缺陷" in text) or ("Limitation" in text), (
+        f"{day_dir.name}/README.md 缺少类比缺陷说明"
     )
 

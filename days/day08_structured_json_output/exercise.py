@@ -16,7 +16,12 @@ class SimpleReport:
 
 
 def parse_llm_report(raw_text: str) -> SimpleReport:
-    """从模型原始文本中提取 JSON 并校验为 SimpleReport。解析或校验失败抛 ValueError。"""
+    """结构化输出解析（Contract-Complete Structured Parsing）：从模型文本提取 JSON 并校验为 SimpleReport，失败抛 ValueError。
+
+    相似概念辨析：
+    - vs 仅语法校验（Syntax-Only Parsing）：放行空字符串字段或顶层 list；本函数要求顶层 dict 且必填字段非空。
+    - vs 受限解码（Constrained Decoding）：推理引擎侧用 FSM 限制合法 Token；本函数为应用层兜底校验。
+    """
     # TODO:
     # 1. 若匹配 JSON_FENCE_RE，取 group(1)；否则截取第一个 '{' 到最后一个 '}' 之间文本
     # 2. json.loads(...) 解析（失败抛 ValueError）

@@ -10,8 +10,11 @@ def run_agent_loop(
     tool_registry: dict[str, Callable[..., object]],
     max_steps: int = 5,
 ) -> tuple[str, int]:
-    """手写多步 Tool-Calling 循环。
+    """手写有界智能体动态闭环（Bounded Agentic Loop / ReAct Loop）。
 
+    相似概念辨析：
+    - vs 固定线性工作流（Fixed Pipeline / Workflow）：步骤由代码写死，观测不改变路径。
+    - vs 无界死循环（Unbounded Loop）：缺少 max_steps 硬熔断（Circuit Breaker）。
     返回值: (最终文本结果或 'MAX_STEPS_REACHED', 实际消耗步数)
     """
     # TODO:

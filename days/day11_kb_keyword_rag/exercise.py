@@ -8,7 +8,12 @@ TOKEN_RE = re.compile(r"[A-Za-z0-9_.:=\\/-]+|[\u4e00-\u9fff]{2,}")
 def retrieve_kb(
     query: str, kb_entries: list[dict], top_k: int = 2
 ) -> list[dict]:
-    """根据 query 对历史故障知识库打分并按相关度降序返回 top_k 条记录。"""
+    """轻量 RAG（Retrieval-Augmented Generation）之精确符号加权检索（Lexical / Keyword Retrieval）。
+
+    相似概念辨析：
+    - vs 稠密向量语义检索（Dense Vector Search）：Embedding 擅长口语同义，但易串近似错误码（如 0x887A0004 vs 0x887A0005）。
+    - vs 混合检索（Hybrid Search）：工业界常将 BM25 词法与向量检索用 RRF 融合再重排（Rerank）。
+    """
     # TODO:
     # 1. 提取 q_lower = query.lower() 与长度为 >= 2 的 q_tokens
     # 2. keywords 精准命中 +5.0 分；title + root_cause 命中 token +1.0 分

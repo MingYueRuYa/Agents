@@ -12,6 +12,12 @@ class IncidentDigest:
 
 
 def detect_incident(session_lines: list[str], tail_n: int = 4) -> IncidentDigest:
-    """区分显式报错、无报错静默卡死、以及正常结束三种状态，并提取锚点日志。"""
+    """三态分诊：区分显式报错（Explicit Error Exit）、无报错静默卡死（Silent Hang）与正常完结（Clean Exit），并提取锚点日志。
+
+    相似概念辨析：
+    - 静默卡死（Silent Hang）：0 条 [ERROR] 且末行未到达 'handoff finished cleanly'（锚点取末行）。
+    - 显式报错（Explicit Error）：含 [ERROR]（优先级更高，锚点取首条报错）。
+    - 空日志（Empty Log）：0 行有效输入，须兜底防 IndexError；tail_n=0 时须防 cleaned[-0:] 返回全表。
+    """
     # TODO: 过滤空行，处理 ERROR 优先分支与无 ERROR 静默卡死分支
     raise NotImplementedError("请打开 exercise.py 完成今日练习")

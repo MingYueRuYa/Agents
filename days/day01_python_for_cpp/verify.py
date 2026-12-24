@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import sys
+import types
 from pathlib import Path
 
 DAY_DIR = Path(__file__).resolve().parent
@@ -40,7 +41,21 @@ def run_verification(use_solution: bool = False) -> tuple[str, str]:
 
         empty_counts = target.count_log_levels(["", "   "])
         assert empty_counts == {"INFO": 0, "WARN": 0, "ERROR": 0}, "空行应被跳过"
-        return "passed", "✅ Day 01 通关！成功统计日志级别并提取出关键 ERROR。"
+
+        gen = target.iter_error_messages(lines)
+        assert isinstance(gen, types.GeneratorType), (
+            "iter_error_messages 必须返回生成器对象 (Generator Expression，用圆括号 `(...)` 而非 `[...]`)"
+        )
+        first_pass = list(gen)
+        assert first_pass == errors, (
+            f"生成器首次遍历结果应与 extract_error_messages 一致，实际得到 {first_pass}"
+        )
+        second_pass = list(gen)
+        assert second_pass == [], (
+            f"生成器 (Generator) 只能遍历一次，第二次应为空 []，实际得到 {second_pass}"
+        )
+
+        return "passed", "✅ Day 01 通关！已掌握显式循环、列表推导式 (List Comprehension) 与生成器表达式 (Generator Expression)。"
     except NotImplementedError as exc:
         return "todo", f"⏳ 尚未完成：{exc}"
     except AssertionError as exc:

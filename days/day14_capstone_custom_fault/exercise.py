@@ -12,13 +12,18 @@ from src.report_schema import DiagnosisReport  # noqa: E402
 
 
 def build_missing_dll_log() -> str:
-    """构造一份触发 src/patch_verifier.cpp (vcruntime140.dll 缺失, err_code=3001) 的仿真日志。"""
+    """构造触发 src/patch_verifier.cpp（vcruntime140.dll 缺失, err_code=3001）的新故障日志，验证零代码泛化（Zero-Code-Change Generalization）。"""
     # TODO: 返回符合标准日志格式的多行字符串（包含 Launcher starting、Missing required runtime library 与 Startup aborted）
     raise NotImplementedError("请打开 exercise.py 完成今日练习")
 
 
 def diagnose_custom_log(raw_log_content: str, tmp_log_path: Path) -> DiagnosisReport:
-    """将日志写入临时文件并调用完整 DiagnosisAgent 完成根因诊断。"""
+    """将日志写入临时文件并调用完整 DiagnosisAgent 完成数据驱动（Data-Driven）归因。
+
+    相似概念辨析：
+    - vs 硬编码特判脚本（Hardcoded Special-Case Script）：每加一类故障都要加 elif。
+    - vs 超出工具边界（Out-of-Tool-Boundary）：如纯二进制 .dmp 崩溃需新增 DbgHelp/cdb 工具（MCP Server）。
+    """
     # TODO:
     # 1. tmp_log_path.parent.mkdir(parents=True, exist_ok=True)
     # 2. tmp_log_path.write_text(raw_log_content, encoding="utf-8")
