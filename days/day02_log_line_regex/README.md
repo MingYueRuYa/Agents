@@ -101,6 +101,11 @@ python practice.py day2 --solution # 对照参考答案
 
 > **一句话总结（C++ 视角翻译）**：Python 的 `@dataclass` 不是栈上的 `struct Value`，它更接近于 **`std::shared_ptr<std::unordered_map<std::string, std::any>>`** 的语法糖——拿指针指来指去、内存散落在堆上，而且运行期不管类型塞什么都能装。
 
+**② Python 默认 `@dataclass`（外挂 `unordered_map` + 连 `int` 都是 `new` 出来的堆对象）**
+
+Python 没有裸基础类型——连整数 `42` 都是堆上独立 `new` 出来的结构体 `PyLongObject`（带引用计数和类型指针，占 28B）。
+读一次 `log.line_no`，底层相当于执行 `((PyLongObject*)((*log->__dict__)["line_no"]))->val`：先跳去查 `__dict__` 哈希表拿到地址，再跳去目标堆内存抠出 `42`：
+
 #### 1. 语义与校验差异
 
 1. **非连续值内存（指针字典 vs 紧凑内存块）**：Python 中万物皆堆对象（`PyObject`）。一个 `ParsedLog` 实例默认只维护一个哈希字典（`__dict__`），里面存的全是指向堆上其他对象的**指针（引用）**。`int` 对象、`str` 对象各自散落在堆内存的不同角落，开销远大于 C++ `struct`。
