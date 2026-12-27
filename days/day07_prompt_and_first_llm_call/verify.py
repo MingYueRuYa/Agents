@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
 DAY_DIR = Path(__file__).resolve().parent
+LAST_PREVIEW = ""
 
 
 def _load_target(use_solution: bool):
@@ -21,6 +23,9 @@ def _load_target(use_solution: bool):
 
 
 def run_verification(use_solution: bool = False) -> tuple[str, str]:
+    global LAST_PREVIEW
+    preview_lines: list[str] = []
+    LAST_PREVIEW = ""
     try:
         target = _load_target(use_solution)
 
@@ -30,6 +35,11 @@ def run_verification(use_solution: bool = False) -> tuple[str, str]:
             log_digest="L0050 [ERROR] CreateProcessW failed, win32_err=5",
             code_snippet="L0056 | LOG_ERROR(\"Launcher\", \"CreateProcessW failed...\");",
         )
+        preview_lines.append(
+            "[1] build_chat_payload 生成的请求体 JSON:\n"
+            + json.dumps(payload, ensure_ascii=False, indent=2)
+        )
+        LAST_PREVIEW = "\n".join(preview_lines)
         assert payload["model"] == "deepseek-chat"
         assert 0.0 <= float(payload["temperature"]) <= 0.2, "工程诊断任务 temperature 应控制在 0.2 以内"
         msgs = payload["messages"]
@@ -50,14 +60,19 @@ def run_verification(use_solution: bool = False) -> tuple[str, str]:
             }
 
         answer = target.ask_llm(payload, fake_http_send)
+        preview_lines.append(f"[2] ask_llm 解析得到的清洗后回复: {answer!r}")
+        LAST_PREVIEW = "\n".join(preview_lines)
         assert len(captured) == 1
         assert answer == "定位为权限拒绝 win32_err=5"
         return "passed", "✅ Day 07 通关！已掌握 OpenAI 兼容协议报文构造与调用链路。"
     except NotImplementedError as exc:
+        LAST_PREVIEW = "\n".join(preview_lines)
         return "todo", f"⏳ 尚未完成：{exc}"
     except AssertionError as exc:
+        LAST_PREVIEW = "\n".join(preview_lines)
         return "failed", f"❌ 验收未通过：{exc}"
     except Exception as exc:
+        LAST_PREVIEW = "\n".join(preview_lines)
         return "failed", f"❌ 运行出错 ({type(exc).__name__})：{exc}"
 
 
@@ -66,5 +81,9 @@ if __name__ == "__main__":
     parser.add_argument("--solution", action="store_true")
     args = parser.parse_args()
     status, msg = run_verification(use_solution=args.solution)
+    if LAST_PREVIEW:
+        print("--- 实际运行输出效果 ---")
+        print(LAST_PREVIEW)
+        print("------------------------")
     print(msg)
     raise SystemExit(0 if status == "passed" else (2 if status == "todo" else 1))

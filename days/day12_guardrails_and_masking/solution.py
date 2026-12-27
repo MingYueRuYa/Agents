@@ -30,3 +30,20 @@ class DuplicateToolGuard:
             return False
         self._seen.add(sig)
         return True
+
+
+if __name__ == "__main__":
+    from pathlib import Path
+
+    log_file = Path(__file__).resolve().parent.parent.parent / "sample_logs" / "case1_access_denied.log"
+    with log_file.open("r", encoding="utf-8", errors="replace") as f:
+        user_path_lines = [ln.strip() for ln in f if "Users" in ln]
+
+    print(f"=== Day 12 端到端护栏演示 ({log_file.name}) ===")
+    for raw_ln in user_path_lines:
+        print("  [脱敏前]", raw_ln)
+        print("  [脱敏后]", mask_log_pii(raw_ln))
+
+    guard = DuplicateToolGuard()
+    print("  [幂等护栏] 第 1 次读 a.cpp:", guard.check_and_record("read_code", {"file_path": "a.cpp", "start_line": 1}))
+    print("  [幂等护栏] 键序反转重复读:", guard.check_and_record("read_code", {"start_line": 1, "file_path": "a.cpp"}))

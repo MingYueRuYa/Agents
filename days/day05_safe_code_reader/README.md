@@ -3,6 +3,8 @@
 > **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day05_safe_code_reader/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 3 章前半（Transformer 数据流与上下文窗口）
 
 **目标**：实现第 ② 层读代码工具 `safe_read_cpp` 与 `search_cpp_keyword`，防止模型路径穿越（Path Traversal）越界读系统文件或一次读爆 Token 额度。
+- **项目拼装位置**：对应 [src/code_tools.py](file:///d:/Antigravity/Agent/src/code_tools.py) 的 `read_code` 与 `grep_code`（今天先造好本地安全函数 → **第 2 周 Day 09–10 直接把它包装成 Tool Schema 挂进 Agent 循环供大模型自主调用**！）。
+- **今日原理 ↔ 代码绑定**：正因为 **Transformer `输入+输出 <= Context Window` 硬上限且长文会中间迷失（Lost in the Middle）**，今天写的 `safe_read_cpp` 才必须强加 `max_span=40` 行数硬限幅！
 
 ---
 
@@ -73,10 +75,15 @@ except ValueError as exc:
   - 反例 1：仅判 `if ".." in rel_path` 就 `(root / rel_path).read_text()` → Python `Path("D:/repo") / "C:\\Windows\\win.ini"` 会丢弃左侧根目录 → `非 A`（假沙箱）
   - 反例 2：校验了路径却直接 `return target.read_text()` 吐回 8,000 行头文件 → 缺输出上限 → `非 A`（无界工具）
 
-**相似概念解释**：
+**相似概念解释与收益-短处权衡（Trade-offs）**：
 - **假沙箱 / 黑名单校验（Fake Sandbox / Blocklist Check）**：只做 `".." not in rel_path` 等脆弱字符串检查，容易被绝对路径覆盖、`\`/`/` 混用或符号链接（Symlink）绕过。
 - **无界只读工具（Unbounded Read Tool）**：虽防住了路径越界（目录安全），但未限制返回字节/行数，一次大文件读取即可撑爆上下文窗口。
 - **允许列表 / 白名单（Allowlist）**：仅放行明确允许的根目录和后缀（`.h`/`.cpp`），比列举危险后缀黑名单安全得多。
+
+| 本节安全限制 | 核心好处（收益 Pros） | 固有短处与连带代价（短板 Cons） |
+| :--- | :--- | :--- |
+| **`max_span=40` 行数硬限幅** | 严防模型幻觉大行号一次读爆 Context Window，减轻长文“中间迷失”，锁死单次工具输出预算。 | 1. **视野腰斩（Tunnel Vision）**：C++ 核心函数常跨百行（如第 20 行加锁、第 140 行漏解锁），截断 40 行会砍断控制流引发局部误判。<br>2. **多轮往返延迟与重传 Token 税**：读完 120 行函数被迫拆成 3 轮 Tool Call，拉高 3 倍网络 RTT、消耗 `max_steps` 配额并在历史重传中重复计费。 |
+| **`resolve() + relative_to()` 沙箱 + `.h/.cpp` 白名单 + `rglob` 扫描** | 物理级阻断 `../` 路径穿越与 `.env` 敏感配置泄露；纯标准库实现零外部索引依赖。 | 1. **误杀合法外部软链接与非标文件**：指向仓外共享引擎库的 Symlink/Junction 解析真实路径后会被一刀切拒访；严格 `.h/.cpp` 白名单使 Agent 看不见 `.hpp`/`.inl` 模板与 `CMakeLists.txt` 编译宏。<br>2. **全盘线性扫描性能瓶颈**：`rglob` 无倒排索引，在数万文件的巨型 C++ 引擎仓（如 UE5）单次关键词搜索耗时会飙升至秒级以上。 |
 
 <details><summary>自测：`search_raw_log(query, max_results=20)` 初始化时硬绑定唯一合法日志文件（不接收路径参数），命中 20 条即 break。属 `A` 吗？</summary>
 

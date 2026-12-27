@@ -29,3 +29,15 @@ def search_cpp_keyword(
     """在白名单（Allowlist）后缀 (.h / .cpp) 内搜索关键词，返回 (POSIX 相对路径, 行号, 去空白行文本)。"""
     # TODO: 递归遍历 .h / .cpp 文件，大小写不敏感搜索 keyword
     raise NotImplementedError("请打开 exercise.py 完成今日练习")
+
+
+if __name__ == "__main__":
+    # 端到端数据流：search_cpp_keyword (搜索定位文件与行号) -> 传参给 safe_read_cpp (读取周围源码上下文)
+    cpp_root = Path(__file__).resolve().parent.parent.parent / "sample_cpp_project"
+    hits = search_cpp_keyword(cpp_root, "WaitForSingleObject")
+    print(f"=== Day 05 端到端取证 | 搜索 'WaitForSingleObject' 命中 {len(hits)} 处 ===")
+    if hits:
+        rel_file, line_no, matched_line = hits[0]
+        print(f"  [Step 1] 命中位置: {rel_file}:{line_no} -> {matched_line}")
+        snippet = safe_read_cpp(cpp_root, rel_file, max(1, line_no - 4), line_no + 6, max_span=15)
+        print(f"  [Step 2] 传递 ({rel_file}, L{max(1, line_no - 4)}~L{line_no + 6}) 给 safe_read_cpp 读出源码:\n{snippet}")

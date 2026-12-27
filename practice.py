@@ -58,9 +58,11 @@ def load_verify_module(day_dir: Path):
     return module
 
 
-def run_day(day_num: int, day_dir: Path, use_solution: bool) -> tuple[str, str]:
+def run_day(day_num: int, day_dir: Path, use_solution: bool) -> tuple[str, str, str]:
     module = load_verify_module(day_dir)
-    return module.run_verification(use_solution=use_solution)
+    status, message = module.run_verification(use_solution=use_solution)
+    preview = str(getattr(module, "LAST_PREVIEW", "") or "").strip()
+    return status, message, preview
 
 
 def resolve_target(target: str, days: list[tuple[int, Path]]) -> list[tuple[int, Path]]:
@@ -102,7 +104,7 @@ def cmd_list(days: list[tuple[int, Path]], use_solution: bool) -> int:
     passed_count = 0
 
     for day_num, day_dir in days:
-        status, _ = run_day(day_num, day_dir, use_solution=use_solution)
+        status, _, _ = run_day(day_num, day_dir, use_solution=use_solution)
         if status == "passed":
             passed_count += 1
         title = read_day_title(day_dir)
@@ -115,17 +117,20 @@ def cmd_list(days: list[tuple[int, Path]], use_solution: bool) -> int:
 
 
 def cmd_check(
-    targets: list[tuple[int, Path]], use_solution: bool, is_batch: bool
+    targets: list[tuple[int, Path]],
+    use_solution: bool,
+    is_batch: bool,
+    verbose: bool = False,
 ) -> int:
     passed_count = 0
     for day_num, day_dir in targets:
         title = read_day_title(day_dir)
-        status, message = run_day(day_num, day_dir, use_solution=use_solution)
+        status, message, preview = run_day(day_num, day_dir, use_solution=use_solution)
         if status == "passed":
             passed_count += 1
 
         badge = format_status_badge(status)
-        if is_batch:
+        if is_batch and not verbose:
             print(f"Day {day_num:02d} | {badge} | {title} -> {message}")
         else:
             print(f"=== Day {day_num:02d}: {title} ===")
@@ -134,11 +139,17 @@ def cmd_check(
             print(f"练习代码: {day_dir / 'exercise.py'}")
             if use_solution:
                 print(f"参考答案: {day_dir / 'solution.py'}")
+            if preview:
+                print("\n--- 实际运行输出效果 ---")
+                print(preview)
+                print("------------------------")
             print(f"校验结果: {message}")
             if status == "todo":
                 print("\n下一步: 打开上面的 README.md 和 exercise.py 完成 TODO 后再次运行本命令。")
             elif status == "failed":
                 print("\n提示: 可对比 solution.py 排查边界条件，或根据报错修改 exercise.py。")
+            if is_batch:
+                print()
 
     if is_batch:
         print(f"\n汇总: {passed_count}/{len(targets)} 已通关")
@@ -160,6 +171,12 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="使用 solution.py（参考答案）运行验收",
     )
+    parser.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="在批量运行 (all) 时也打印每一关的实际输出效果",
+    )
     return parser
 
 
@@ -178,7 +195,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     is_batch = args.target.strip().lower() == "all" or len(selected) > 1
-    return cmd_check(selected, use_solution=args.solution, is_batch=is_batch)
+    return cmd_check(
+        selected, use_solution=args.solution, is_batch=is_batch, verbose=args.verbose
+    )
 
 
 if __name__ == "__main__":

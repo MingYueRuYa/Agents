@@ -3,6 +3,8 @@
 > **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day06_log_to_cpp_mapper/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 3 章后半（自注意力与 KV Cache，跳过公式）
 
 **目标**：把编译期 `printf` 格式化模板（Format Template，如 `hr=0x%08X`）自动转成正则，建立运行时日志 → `.cpp` 文件行号的确定性索引（0 Token）。
+- **项目拼装位置**：对应 [src/code_tools.py](file:///d:/Antigravity/Agent/src/code_tools.py) 最核心的 `match_log_to_source`（接 Day 04 的日志 `anchor_line` → 定位 `.cpp` 行号传给 Day 05 `safe_read_cpp` 读出上下文 → **第 2 周 Day 10 Agent 第一步就会调它**！）。
+- **今日原理 ↔ 代码绑定**：理解 **Self-Attention 权重总和恒 100%（怕噪音稀释）与 KV Cache 显存随长度线性暴涨**，就懂了为什么要用模板正则一步精准切出报错那 20 行 C++ 代码喂给模型，而不是把几千行源码全扔进上下文；同时为明天 Day 07 固定 `system` 前缀命中 Prefix KV Cache 铺路。
 
 ---
 
@@ -27,7 +29,7 @@
   - 反例 2：加载进显存的 8GB `.gguf` 权重文件 → 训练期冻结全局参数 → `非 A`
 
 **相似概念解释**：
-- **前缀缓存（Prefix Caching / RadixAttention）**：KV Cache 的跨请求增强版——当多个请求或多次对话共享相同开头（System Prompt、工具定义）时直接复用显存里的 `K`/`V` 块，大幅降低 TTFT。
+- **前缀缓存（Prefix Caching / RadixAttention）**：KV Cache 的跨请求增强版——**好处**是共享相同开头（System Prompt、工具定义）时直接复用显存 `K`/`V` 块，大幅降低 TTFT 与输入计费；**短处**是除了占用大量显存外，还带来**前缀刚性枷锁**（开头改 1 个动态 Token 后半全废，且为迁就缓存命中率往往不敢按请求动态裁剪 `tools` Schema，迫使短请求也背负沉重固定前缀）。
 - **响应缓存 / 语义缓存（Response / Semantic Cache）**：在 Redis 等应用层直接缓存最终生成的文本字符串，命中时 0 GPU 消耗，但无法复用局部前缀。
 - **模型权重（Model Weights / Parameters）**：预训练/微调得到的只读全局矩阵参数，不随单个请求的输入文本变化而创建或释放。
 
@@ -72,9 +74,13 @@ re.compile(r"^CreateProcessW\ failed\ for\ .*?,\ win32_err=[-+]?(?:0[xX])?[0-9A-
   - 反例 1：直接拿 `"CreateProcessW failed for C:\Program Files\..., win32_err=5"` 搜源码 → 混入运行期动态载荷 → `非 A`
   - 反例 2：直接 `template.replace("%s", ".*")` → 未转义括号且缺 `^...$` → `非 A`
 
-**相似概念解释**：
+**相似概念解释与收益-短处权衡（Trade-offs）**：
 - **动态实例载荷（Dynamic Instance Payload）**：某台玩家机器在单次运行时填进模板里的具体路径、显卡名、错误码；在 C++ 源码里并不存在该整句字面量。
 - **未转义 / 贪婪脆弱正则（Fragile Regex）**：直接用贪婪匹配（Greedy `.*`）或漏转义 `(`、`.`、`[`，既可能吞掉中间分隔符也可能报错/误撞子串；`.*?` 为**非贪婪匹配（Non-greedy / Lazy Match）**。
+
+| 本节核心工具 | 核心好处（收益 Pros） | 固有短处与连带代价（短板 Cons） |
+| :--- | :--- | :--- |
+| **`LOG_xxx` 模板编译正则反查源码**<br>（`printf_to_regex` + `find_matching_macro`） | 0 Token、确定性跨越 `%s/%08X` 运行期动态载荷鸿沟，一步定位到 `.cpp` 文件与行号，避免把几千行源码塞进大模型。 | 1. **`O(T)` 线性正则遍历与首条遮蔽**：对全仓 `T` 条正则逐一 `.match()`（多 `%s -> .*?` 含回溯开销），万级宏大仓无前缀索引时延迟上升；且命中第 1 条即 `return` 会在多处同模板撞车时**静默遮蔽真凶位置**。<br>2. **非 AST 词法盲区与版本漂移**：静态正则扫源码抓不到跨行字符串拼接、`ostringstream` 流式拼接或二层包装宏；且无 `.pdb` GUID 校验，玩家旧版客户端日志反查最新源码时行号会偏移。 |
 
 <details><summary>自测：把 `LOG_INFO("Patch", "Download progress: %d%% (%s)", ...)` 编成 `r"^Download\ progress:\ [-+]?(?:0[xX])?[0-9A-Fa-f]+%\ \(.*?\)$"` 属 `A` 吗？</summary>
 

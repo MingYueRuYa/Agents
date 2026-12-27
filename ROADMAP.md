@@ -6,11 +6,11 @@
 
 ## 一、 每日 60 分钟铁律
 
-### 1. 「四不学」负面清单（省下 300 小时弯路）
-- [ ] **不啃深度学习数学与模型训练**：不推公式、不从零训练权重，聚焦上下文工程、工具编排、检索与评测。
-- [ ] **不从头背 Python 语法书**：用 C++ 工程直觉快速映射，只学 `dict`/推导式、`Type Hints`、`Pydantic`、`asyncio`。
-- [ ] **前 3 周不用重型编排框架**：先吃透本项目 `src/agent.py` 的原生 Tool Calling 循环，再上 `LangGraph`。
-- [ ] **不死磕 Web 前端**：测试 UI 用 `Chainlit` / `Streamlit`，或用你擅长的 `Qt / C++` 直接调本地 API。
+### 1. 「四不学」负面清单（省下 300 小时弯路，同时看清取舍代价）
+- [ ] **不啃深度学习数学与模型训练**：不推反向传播公式、不从零训权重，聚焦上下文工程、工具编排、检索与评测。（*代价边界：放弃底层算法/推理内核调优岗位；第 4 周遇到量化与余弦检索时通过 Day 17 30 行体感脚本按需补直觉*）
+- [ ] **不从头背 Python 语法书**：用 C++ 工程直觉快速映射，只学 `dict`/推导式、`Type Hints`、`Pydantic`、`asyncio`。（*代价边界：初期易被 CPython 引用语义、惰性游标耗尽、GIL 与 C++ 值语义差异绊倒，故每课专设「C++ 类比缺陷与收益-短处对比」排雷*）
+- [ ] **前 3 周不用重型编排框架**：先吃透本项目 `src/agent.py` 的原生 30 行 Tool Calling 循环，再上 `LangGraph`。（*代价边界：手写循环无内置状态持久化快照、并发分支图与断点恢复 HITL，第 8 周业务分支复杂化后即切换 `LangGraph`*）
+- [ ] **不死磕 Web 前端**：测试 UI 用 `Chainlit` / `Streamlit`，或用你擅长的 `Qt / C++` 直接调本地 API。（*代价边界：快速框架定制复杂多面板交互受限，产品化交付优先走你擅长的 `Qt / C++` 端云协同桌面壳*）
 
 ### 2. 「15-35-10」每日微闭环
 1. **前 15 分钟**：只读今天要改的那 1 个模块或 1 节文档。
@@ -40,7 +40,7 @@
 - [ ] **Day 07**｜[day07_prompt_and_first_llm_call](file:///d:/Antigravity/Agent/days/day07_prompt_and_first_llm_call/README.md)：第一次调用大模型 API——组装 `messages` 与诊断 System Prompt
   - 📖 阅读（15m）：《图解大模型》**第 6 章**（前半：提示结构、角色与采样参数）
 
-### 第 2 周：结构化输出、手写 Agent 循环、RAG、护栏与 Eval
+### 第 2 周：结构化输出、手写 Agent 循环、RAG、护栏与 Eval（全景总览与自检：[WEEK02.md](file:///d:/Antigravity/Agent/WEEK02.md)）
 - [ ] **Day 08**｜[day08_structured_json_output](file:///d:/Antigravity/Agent/days/day08_structured_json_output/README.md)：结构化输出——从模型回复中鲁棒提取与校验 JSON 报告
   - 📖 阅读（15m）：《图解大模型》**第 6 章**（后半：格式约束、思维链 CoT 与降幻觉）
 - [ ] **Day 09**｜[day09_tool_schema_and_dispatch](file:///d:/Antigravity/Agent/days/day09_tool_schema_and_dispatch/README.md)：Function Calling（上）——定义工具 JSON Schema 与防崩分发器

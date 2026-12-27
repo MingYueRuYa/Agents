@@ -3,6 +3,8 @@
 > **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day04_silent_hang_detector/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 2 章后半（Embedding 向量）
 
 **目标**：应对 [case3_silent_hang.log](file:///d:/Antigravity/Agent/sample_logs/case3_silent_hang.log) 这类 **0 条 `ERROR`** 的**静默卡死（Silent Hang）**现场，以“是否到达正常完结里程碑”判定并锁定最后一行作源码锚点。
+- **项目拼装位置**：对应 [src/log_parser.py](file:///d:/Antigravity/Agent/src/log_parser.py) 的 `is_silent_hang` 与 `last_normal_log`（接 Day 03 目标会话 → 输出唯一定位锚点 `anchor_line` → 传给 Day 06 反查 C++ 源码、第 2 周 Day 10 驱动 Agent 追凶）。
+- **今日原理 ↔ 代码绑定（跨周伏笔）**：今天提取出的 `anchor_line` 后续有两条检索去路——① **后天 Day 06 反查 C++ 源码**：点破为什么 `win32_err=5` vs `6` **绝不能用今天学的 Embedding 向量**（余弦高达 0.97 会串码，必须用正则）！② **第 2 周 Day 11 / 阶段二查运维知识库**：口语症状（“双显卡闪退”）才轮到 Embedding 向量登场！
 
 ---
 
@@ -28,7 +30,7 @@
 **相似概念解释**：
 - **Token ID / 独热编码（One-Hot Encoding）**：纯粹的离散编号/稀疏 0-1 位置向量，任意两词正交（点积为 0），不蕴含任何语义亲疏。
 - **加密哈希（Cryptographic Hash, 如 SHA-256）**：追求**雪崩效应**（改 1 bit 输出彻底剧变），专用于完整性校验与精确去重，与语义相似相反。
-- **余弦相似度（Cosine Similarity）**：只量两个向量的方向夹角（`-1 ~ 1`），不受文本长度缩放干扰；但注意 **`win32_err=5` 与 `win32_err=6` 余弦可高达 0.97**——精确错误码仍须靠正则/BM25（Day 06 / 混合检索 Hybrid Search）。
+- **余弦相似度（Cosine Similarity）与 Embedding 检索权衡**：**好处**是不受文本长度干扰、能跨越字面词汇鸿沟召回跨语言/口语同义表述；**短处**是 ① 精确符号与相邻错误码极易高相似串码（`win32_err=5` vs `6` 余弦可高达 `0.97`，反查源码仍须靠正则/BM25）；② 每次入库与查询均需神经网络前向推理算力与高维浮点索引内存（远重于字面扫描），且相似度分数黑盒不可解释；③ 换模型必须全量重算索引。
 
 <details><summary>自测：把旧库 `text-embedding-3-small`(1536维) 向量留着，新查询换另一个 1536 维模型算余弦，行吗？</summary>
 
@@ -65,10 +67,14 @@ errors = [line for line in cleaned if "[ERROR]" in line]
   - 反例 1：`case2_config_corrupt.log` 含 `err_code=2003` 的 `[ERROR]` 且未完结 → 已有显式报错 → `非 A`
   - 反例 2：含 `WARN` 但末行打出 `Launcher handoff finished cleanly` → 已正常完结 → `非 A`
 
-**相似概念解释**：
+**相似概念解释与收益-短处权衡（Trade-offs）**：
 - **显式报错中止（Explicit Error Exit）**：含 `[ERROR]`/`FATAL` 且未达终点，诊断锚点取**第一条关键报错**。
 - **正常完结（Clean Exit / Handoff）**：0 条 `ERROR` 且末行已抵达完结里程碑（中途可有非致命 `WARN`），无需故障归因。
 - **空日志（Empty Log）**：0 行有效输出（边界兜底），无锚点可取，须防 `IndexError`。
+
+| 本节机制 | 核心好处（收益 Pros） | 固有短处与连带代价（短板 Cons） |
+| :--- | :--- | :--- |
+| **“0 `ERROR` + 缺完结里程碑”判静默卡死并锁末行锚点** | 0 Token 捕获传统只盯 `ERROR` 的监控完全失明的死锁、`INFINITE` 阻塞现场，直接给出源码反查起点。 | 1. **“正在加载 / 人为强退”假阳性误判**：慢速加载中途导出的未完日志，或玩家任务管理器强杀/`Alt+F4` 未走正常退出，静态表现同样是“无报错+缺完结标志”，会被 **100% 误判为卡死**（生产需结合末行距今停滞时长或进程存活态）。<br>2. **首条报错/末行锚点偏离真凶**：取 `errors[0]` 可能只抓到启动期无害的插件小错而漏掉后面致命 `ERROR`；取 `cleaned[-1]` 可能因异步缓冲未 Flush、后台心跳线程交错刷屏或无声崩溃（Silent Crash）而偏离真实阻塞 PC。 |
 
 <details><summary>自测：日志完全为空（0 行），算 `A` 吗？</summary>
 

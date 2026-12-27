@@ -39,3 +39,16 @@ def detect_incident(session_lines: list[str], tail_n: int = 4) -> IncidentDigest
         anchor_line="",
         tail_lines=tail_lines,
     )
+
+
+if __name__ == "__main__":
+    from pathlib import Path
+
+    log_file = Path(__file__).resolve().parent.parent.parent / "sample_logs" / "case3_silent_hang.log"
+    with log_file.open("r", encoding="utf-8", errors="replace") as f:
+        session_lines = f.readlines()
+
+    digest = detect_incident(session_lines, tail_n=3)
+    print(f"=== Day 04 端到端分诊 ({log_file.name}) ===")
+    print(f"  has_error={digest.has_error} | is_silent_hang={digest.is_silent_hang}")
+    print(f"  下游源码反查锚点 anchor_line -> {digest.anchor_line}")

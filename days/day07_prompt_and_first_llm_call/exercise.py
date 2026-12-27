@@ -26,3 +26,42 @@ def ask_llm(payload: dict, send_fn: Callable[[dict], dict]) -> str:
     """通过依赖注入（Dependency Injection）的 send_fn 发送请求并提取回复文本（注意：fake 单测无法替代真实 Eval 测限流/截断）。"""
     # TODO: 调用 send_fn(payload)，返回 choices[0]["message"]["content"].strip()
     raise NotImplementedError("请打开 exercise.py 完成今日练习")
+
+
+if __name__ == "__main__":
+    # 第 1 周全链路合龙：读磁盘日志 + 读磁盘 C++ 源码 -> build_chat_payload -> ask_llm -> 输出诊断结果
+    import json
+    from pathlib import Path
+
+    project_root = Path(__file__).resolve().parent.parent.parent
+    log_file = project_root / "sample_logs" / "case1_access_denied.log"
+    cpp_file = project_root / "sample_cpp_project" / "src" / "game_launcher.cpp"
+
+    with log_file.open("r", encoding="utf-8", errors="replace") as f:
+        err_lines = [f"L{no:04d} | {ln.strip()}" for no, ln in enumerate(f, 1) if "[ERROR]" in ln]
+    with cpp_file.open("r", encoding="utf-8", errors="replace") as f:
+        cpp_all = f.readlines()
+    cpp_snippet = "".join(f"L{i:04d} | {cpp_all[i - 1]}" for i in range(42, min(len(cpp_all), 62) + 1)).rstrip()
+
+    payload = build_chat_payload(
+        model="deepseek-chat",
+        symptom="双击启动器后游戏一直起不来",
+        log_digest="\n".join(err_lines),
+        code_snippet=cpp_snippet,
+    )
+    answer = ask_llm(
+        payload,
+        send_fn=lambda req: {
+            "choices": [
+                {
+                    "message": {
+                        "role": "assistant",
+                        "content": f"[模拟模型收到 {len(req['messages'])} 条消息] 根因：game_launcher.cpp CreateProcessW 返回 win32_err=5 (拒绝访问)。",
+                    }
+                }
+            ]
+        },
+    )
+    print("=== Day 07 第 1 周端到端合龙演示 ===")
+    print("[Step 1] 组装发往大模型的请求报文:\n", json.dumps(payload, ensure_ascii=False, indent=2))
+    print("[Step 2] 模型返回诊断结论:\n ", answer)

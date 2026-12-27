@@ -3,6 +3,8 @@
 > **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day07_prompt_and_first_llm_call/exercise.py) → 10m 验收与周复盘 ｜ **阅读**：《图解大模型》第 6 章前半（提示结构、角色与采样参数）
 
 **目标**：按事实统一的 OpenAI 兼容 `/chat/completions` 协议构造 `messages` 请求体（Payload），通过**依赖注入（Dependency Injection）** `send_fn` 实现 0 成本离线单元测试（Unit Test）。
+- **项目拼装位置（两周交接桥梁）**：对应 [src/llm_client.py](file:///d:/Antigravity/Agent/src/llm_client.py) —— 首次把 **Day 03/04 降噪日志 + Day 05/06 查出的 C++ 源码** 打包发给大模型！但今天仍是**人手喂死代码的单次问答**，下周 [WEEK02.md](file:///d:/Antigravity/Agent/WEEK02.md) 将把它升级为：**强契约 JSON 报告（Day 08）+ 模型自己循环调 Day 05/06 工具翻代码（Day 09–10）+ 查运维库（Day 11）+ 日志脱敏护栏（Day 12）+ 批量日志 Eval（Day 13–14）**。
+- **今日原理 ↔ 代码绑定**：直接用 **Chat Template 角色隔离（`system` 专家铁律 / `user` 日志与源码数据）+ 低 `temperature <= 0.2`** 写出你的第一个低幻觉诊断请求；同时看破“无硬件 NX 隔离”缺陷，引出下周 Day 12 安全护栏。
 
 ---
 
@@ -69,10 +71,15 @@ def ask_llm(payload: dict, send_fn: Callable[[dict], dict]) -> str:
   - 反例 1：单条 `user` 混拼“别乱编：”+ `raw_log_text`，且 `temp=1.0` → 混杂+高熵 → `非 A`
   - 反例 2：角色已分离，但套文案模板留了 `temp=0.9` → 随机性过高 → `非 A`
 
-**相似概念解释**：
+**相似概念解释与收益-短处权衡（Trade-offs）**：
 - **高熵发散提示词（High-Entropy / Creative Prompt）**：如 `temperature=0.7~1.0` 且不做严格结构约束，适合头脑风暴或文案创作，不适合精准归因。
 - **混杂聊天式提示词（Mixed Chat Prompt）**：把行为约束和不可信原始日志硬拼进同一条 `user` 消息，极易被日志里的指令文本劫持。
 - **提示词工程（Prompt Engineering） vs 上下文工程（Context Engineering）**：前者聚焦单次指令措辞与角色规范，后者统筹系统提示、工具定义、降噪日志、RAG 证据、历史窗口等全部输入信息。
+
+| 本节配置策略 | 核心好处（收益 Pros） | 固有短处与连带代价（短板 Cons） |
+| :--- | :--- | :--- |
+| **极低采样温度 `temperature <= 0.2`**<br>（近似贪心解码） | 压低随机采样抖动，保证 JSON 键名、源码行号引用多次运行高度一致，便于线上复现排查。 | **锁死单一思维死胡同**：一旦首步归因方向走偏（局部最优陷阱），重试 10 次也会 100% 复读同一个错解，丧失多路采样投票（Self-Consistency）跳出误区的能力；长输出更易触发重复车轱辘话，且**在缺乏证据时不消除幻觉**。 |
+| **强硬禁猜 `system` 规范 + 角色分离** | 显著压低胡编行号与虚假 API（降假阳性）；不变的 `system` 置顶可最大化命中 Prefix KV Cache。 | 1. **过度拒答/保守瘫痪（Over-Refusal）**：真实故障常只有残缺旁证，过严禁猜令会让模型连高价值的“最可能排查方向”也不敢给，直接退缩为“证据不足”（牺牲召回率）。<br>2. **软隔离假象**：Chat Template 无硬件 NX 保护，单靠角色分离拦不住玩家日志中的间接提示词注入。 |
 
 <details><summary>自测：`temp=0.0`，`system` 规定只引真实错误码，`user` 用 `<symptom>`/`<log>`/`<cpp_code>` 标签隔开三块数据。属 `A` 吗？</summary>
 

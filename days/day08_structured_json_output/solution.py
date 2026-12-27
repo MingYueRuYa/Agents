@@ -49,3 +49,22 @@ def parse_llm_report(raw_text: str) -> SimpleReport:
         source_file=source_file,
         confidence=confidence,
     )
+
+
+if __name__ == "__main__":
+    from pathlib import Path
+
+    log_file = Path(__file__).resolve().parent.parent.parent / "sample_logs" / "case1_access_denied.log"
+    with log_file.open("r", encoding="utf-8", errors="replace") as f:
+        first_err = next((ln.strip() for ln in f if "[ERROR]" in ln), "")
+
+    simulated_llm_output = (
+        f"根据日志报错 `{first_err}`，先做如下推理：\n"
+        "```json\n"
+        '{"summary": "CreateProcessW 权限拒绝 (win32_err=5)", "category": "权限或安全软件拦截", "source_file": "src/game_launcher.cpp"}\n'
+        "```\n"
+        "请提示玩家检查杀软隔离区。"
+    )
+    report = parse_llm_report(simulated_llm_output)
+    print(f"=== Day 08 端到端结构化提取 ({log_file.name}) ===")
+    print("  解析得到的强类型报告:", report)

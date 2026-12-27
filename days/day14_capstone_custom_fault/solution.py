@@ -40,3 +40,17 @@ def diagnose_custom_log(raw_log_content: str, tmp_log_path: Path) -> DiagnosisRe
         verbose=False,
     )
     return report
+
+
+if __name__ == "__main__":
+    import tempfile
+
+    raw_log = build_missing_dll_log()
+    with tempfile.TemporaryDirectory() as tmpdir:
+        log_path = Path(tmpdir) / "case5_missing_dll.log"
+        final_report = diagnose_custom_log(raw_log, log_path)
+
+    from src.report_schema import render_report_markdown
+
+    print("=== Day 14 毕业端到端破案报告 ===")
+    print(render_report_markdown(final_report))

@@ -19,3 +19,24 @@ def retrieve_kb(
     # 2. keywords 精准命中 +5.0 分；title + root_cause 命中 token +1.0 分
     # 3. 过滤 score <= 0，按 score 降序切片返回 [:top_k]
     raise NotImplementedError("请打开 exercise.py 完成今日练习")
+
+
+if __name__ == "__main__":
+    # 端到端数据流：读取磁盘报错日志提取首条 ERROR + 加载磁盘 known_issues.json -> retrieve_kb 召回运维修复方案
+    import json
+    from pathlib import Path
+
+    project_root = Path(__file__).resolve().parent.parent.parent
+    log_file = project_root / "sample_logs" / "case4_dxgi_unsupported.log"
+    kb_file = project_root / "knowledge_base" / "known_issues.json"
+
+    with log_file.open("r", encoding="utf-8", errors="replace") as f:
+        err_query = next((ln.strip() for ln in f if "[ERROR]" in ln), "")
+    with kb_file.open("r", encoding="utf-8") as f:
+        kb_entries = json.load(f)
+
+    hits = retrieve_kb(err_query, kb_entries, top_k=2)
+    print(f"=== Day 11 端到端 RAG 检索 ({log_file.name} -> {kb_file.name}) ===")
+    print(f"  查询日志: {err_query}")
+    for h in hits:
+        print(f"  -> 命中 [{h['id']}] {h['title']} | 建议: {h['resolution']}")

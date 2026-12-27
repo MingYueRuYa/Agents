@@ -58,3 +58,23 @@ def dispatch_tool(
     if isinstance(result, str):
         return result
     return json.dumps(result, ensure_ascii=False)
+
+
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+
+    project_root = Path(__file__).resolve().parent.parent.parent
+    if str(project_root) not in sys.path:
+        sys.path.insert(0, str(project_root))
+    from src.code_tools import CodeToolbox
+
+    toolbox = CodeToolbox(project_root / "sample_cpp_project")
+    registry = {"read_code": toolbox.read_code}
+
+    print("=== Day 09 端到端工具分发演示 ===")
+    print("[Step 1] 发给模型的 Tool Schema 名称:", build_read_code_tool_schema()["function"]["name"])
+    err_feedback = dispatch_tool("read_code", '{"file_path": "../README.md", "start_line": 1, "end_line": 5}', registry)
+    print("[Step 2] 模型首次幻觉越界 -> 分发器返回自愈提示:", err_feedback)
+    ok_code = dispatch_tool("read_code", '{"file_path": "src/game_launcher.cpp", "start_line": 10, "end_line": 22}', registry)
+    print("[Step 3] 模型修正参数重调 -> 成功读出磁盘 C++ 源码:\n" + ok_code)

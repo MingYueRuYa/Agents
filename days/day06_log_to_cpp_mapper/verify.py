@@ -12,6 +12,8 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.code_tools import CodeToolbox  # noqa: E402
 
+LAST_PREVIEW = ""
+
 
 def _load_target(use_solution: bool):
     file_path = DAY_DIR / ("solution.py" if use_solution else "exercise.py")
@@ -26,6 +28,9 @@ def _load_target(use_solution: bool):
 
 
 def run_verification(use_solution: bool = False) -> tuple[str, str]:
+    global LAST_PREVIEW
+    preview_lines: list[str] = []
+    LAST_PREVIEW = ""
     try:
         target = _load_target(use_solution)
         toolbox = CodeToolbox(PROJECT_ROOT / "sample_cpp_project")
@@ -33,6 +38,14 @@ def run_verification(use_solution: bool = False) -> tuple[str, str]:
             (entry.file, entry.line, entry.template)
             for entry in toolbox.build_log_template_index()
         ]
+        sample_tpl = "D3D11CreateDevice failed on adapter '%s', hr=0x%08X"
+        compiled = target.printf_to_regex(sample_tpl)
+        preview_lines.append(
+            f"[1] printf_to_regex 编译示例 (共扫描到 {len(templates)} 条 C++ LOG 宏模板):\n"
+            f"    C++ 模板: {sample_tpl}\n"
+            f"    生成正则: {compiled.pattern}"
+        )
+        LAST_PREVIEW = "\n".join(preview_lines)
 
         test_cases = [
             (
@@ -53,20 +66,29 @@ def run_verification(use_solution: bool = False) -> tuple[str, str]:
             ),
         ]
 
+        preview_lines.append("[2] 运行时日志 -> C++ 源码行号反查结果:")
         for log_msg, expected_file in test_cases:
             matched = target.find_matching_macro(log_msg, templates)
+            preview_lines.append(f"    日志: {log_msg}\n      -> 命中源码: {matched}")
+            LAST_PREVIEW = "\n".join(preview_lines)
             assert matched is not None, f"未能反查匹配到日志: {log_msg}"
             assert matched[0] == expected_file, (
                 f"期望匹配 {expected_file}，实际得到 {matched} (日志: {log_msg})"
             )
 
-        assert target.find_matching_macro("Completely unknown log message", templates) is None
+        miss = target.find_matching_macro("Completely unknown log message", templates)
+        preview_lines.append(f"[3] 未知日志兜底测试: 'Completely unknown log message' -> {miss}")
+        LAST_PREVIEW = "\n".join(preview_lines)
+        assert miss is None
         return "passed", "✅ Day 06 通关！4 类真实格式化日志均已毫秒级精准反查到 C++ 源码行。"
     except NotImplementedError as exc:
+        LAST_PREVIEW = "\n".join(preview_lines)
         return "todo", f"⏳ 尚未完成：{exc}"
     except AssertionError as exc:
+        LAST_PREVIEW = "\n".join(preview_lines)
         return "failed", f"❌ 验收未通过：{exc}"
     except Exception as exc:
+        LAST_PREVIEW = "\n".join(preview_lines)
         return "failed", f"❌ 运行出错 ({type(exc).__name__})：{exc}"
 
 
@@ -75,5 +97,9 @@ if __name__ == "__main__":
     parser.add_argument("--solution", action="store_true")
     args = parser.parse_args()
     status, msg = run_verification(use_solution=args.solution)
+    if LAST_PREVIEW:
+        print("--- 实际运行输出效果 ---")
+        print(LAST_PREVIEW)
+        print("------------------------")
     print(msg)
     raise SystemExit(0 if status == "passed" else (2 if status == "todo" else 1))

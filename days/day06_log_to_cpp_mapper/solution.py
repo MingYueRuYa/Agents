@@ -41,3 +41,25 @@ def find_matching_macro(
         if printf_to_regex(fmt_template).match(log_message):
             return (file_path, line_no)
     return None
+
+
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+
+    project_root = Path(__file__).resolve().parent.parent.parent
+    if str(project_root) not in sys.path:
+        sys.path.insert(0, str(project_root))
+    from src.code_tools import CodeToolbox
+
+    toolbox = CodeToolbox(project_root / "sample_cpp_project")
+    templates = [(e.file, e.line, e.template) for e in toolbox.build_log_template_index()]
+
+    log_file = project_root / "sample_logs" / "case4_dxgi_unsupported.log"
+    with log_file.open("r", encoding="utf-8", errors="replace") as f:
+        err_line = next((ln.strip() for ln in f if "[ERROR]" in ln), "")
+    log_msg = err_line.split("] ", 4)[-1] if "] " in err_line else err_line
+    hit = find_matching_macro(log_msg, templates)
+    print(f"=== Day 06 端到端源码反查 ({log_file.name}) ===")
+    print(f"  [Step 1] 从日志文件流式提取首条 ERROR 消息: {log_msg}")
+    print(f"  [Step 2] 经 {len(templates)} 条 C++ 模板正则反查命中源码 -> {hit}")

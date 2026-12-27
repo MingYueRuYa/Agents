@@ -29,3 +29,18 @@ def diagnose_custom_log(raw_log_content: str, tmp_log_path: Path) -> DiagnosisRe
     # 2. tmp_log_path.write_text(raw_log_content, encoding="utf-8")
     # 3. 调用 DiagnosisAgent().run(...)（mock=True, verbose=False）并返回 report
     raise NotImplementedError("请打开 exercise.py 完成今日练习")
+
+
+if __name__ == "__main__":
+    # 第 2 周毕业大合龙：生成全新第 5 号故障日志写盘 -> 完整 DiagnosisAgent 零改源码自主取证破案 -> 输出完整 Markdown 诊断报告
+    import tempfile
+
+    raw_log = build_missing_dll_log()
+    with tempfile.TemporaryDirectory() as tmpdir:
+        log_path = Path(tmpdir) / "case5_missing_dll.log"
+        final_report = diagnose_custom_log(raw_log, log_path)
+
+    from src.report_schema import render_report_markdown
+
+    print("=== Day 14 毕业端到端破案报告 ===")
+    print(render_report_markdown(final_report))

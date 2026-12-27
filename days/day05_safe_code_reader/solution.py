@@ -45,3 +45,14 @@ def search_cpp_keyword(
             if needle in text.lower():
                 hits.append((rel, line_no, text.strip()))
     return hits
+
+
+if __name__ == "__main__":
+    cpp_root = Path(__file__).resolve().parent.parent.parent / "sample_cpp_project"
+    hits = search_cpp_keyword(cpp_root, "WaitForSingleObject")
+    print(f"=== Day 05 端到端取证 | 搜索 'WaitForSingleObject' 命中 {len(hits)} 处 ===")
+    if hits:
+        rel_file, line_no, matched_line = hits[0]
+        print(f"  [Step 1] 命中位置: {rel_file}:{line_no} -> {matched_line}")
+        snippet = safe_read_cpp(cpp_root, rel_file, max(1, line_no - 4), line_no + 6, max_span=15)
+        print(f"  [Step 2] 传递 ({rel_file}, L{max(1, line_no - 4)}~L{line_no + 6}) 给 safe_read_cpp 读出源码:\n{snippet}")
