@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 TIMESTAMP_PREFIX_RE = re.compile(r"^\[[^\]]+\]\s+")
@@ -45,7 +46,7 @@ def _is_error_line(line: str) -> bool:
 
 
 def slice_latest_launch(
-    lines: list[str],
+    lines: Iterable[str],
     marker: str = "enter main",
     clean_end_marker: str = "leave main nRet:",
     abort_end_marker: str = "Startup aborted",
@@ -120,10 +121,10 @@ if __name__ == "__main__":
 
     log_file = Path(__file__).resolve().parent.parent.parent / "sample_logs" / "games.log"
     with log_file.open("r", encoding="utf-8", errors="replace") as f:
-        raw_lines = f.readlines()
+        raw_lines = (line for line in f)  # () 生成器表达式：按行惰性迭代，必须在 with 关闭文件前消费
+        session_lines = slice_latest_launch(raw_lines)
 
-    session_lines = slice_latest_launch(raw_lines)
     digest_lines = collapse_repeats(session_lines)
-    print(f"=== Day 03 端到端流水线 ({log_file.name}): {len(raw_lines)} 行 -> 切分 {len(session_lines)} 行 -> 折叠 {len(digest_lines)} 行 ===")
+    print(f"=== Day 03 端到端流水线 ({log_file.name}): 流式迭代 -> 切分 {len(session_lines)} 行 -> 折叠 {len(digest_lines)} 行 ===")
     for idx, ln in enumerate(digest_lines, 1):
         print(f"  {idx:02d} | {ln}")
