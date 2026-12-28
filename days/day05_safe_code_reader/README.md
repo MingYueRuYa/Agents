@@ -39,6 +39,19 @@
 
 </details>
 
+- **上下文窗口（Context Window）的账本构成**：`输入 Token + 本轮输出 Token ≤ Context Window`（共享同一块 `Token buf[MAX_CTX]`）。
+  - **输入（Input / Prefill 阶段批量灌入）**：
+    1. 系统提示词与工具定义（System Prompt & Tool JSON Schemas）
+    2. 历史对话记录（前序轮次的提问 + **历史模型输出** + 历史工具调用——*上一轮的输出在下一轮重传时会变成输入*）
+    3. 当前指令与检索片段（User Query & 本轮挑进来的 RAG 文档）
+    4. **工具执行返回值（Tool Outputs）**：如 `safe_read_cpp` 返回的源码行（直接吃掉本轮输入额度）
+  - **本轮输出（Output / Decode 阶段逐个追加）**：
+    1. 思维链推理步骤（Reasoning / Thinking Tokens，同样计入输出预算）
+    2. 工具调用请求参数（Tool Call JSON Arguments）
+    3. 最终回复文本（Final Response）
+  - **不占窗口的内容**：冻结在 `.safetensors` / `.gguf` 中的预训练权重记忆，以及躺在本地磁盘/SQLite/代码仓中**未被本轮读取**的文件。
+  - **工程截断坑**：输入侧塞得太满会直接挤压剩余输出空间，导致模型生成 JSON 或代码半截断掉（`finish_reason="length"`），甚至直接报错溢出。
+
 ---
 
 ## 二、C++ → Python 类比与缺陷
@@ -67,6 +80,14 @@ except ValueError as exc:
 ---
 
 ## 三、工程概念靶图：是否为 `沙箱化有界 Agent 工具（Sandboxed & Bounded Tool） (A)`
+
+- **设计动机（为什么本地自用工具也必须上双锁？）**：工具函数的调用方不是人类开发者，而是**既会无心幻觉、又可能遭间接提示词注入**的 LLM——必须把模型传入的 Tool Call 参数视作**不可信外网 RPC 请求**：
+  1. **沙箱化（Sandboxed —— 锁死空间边界）**：
+     - **防什么**：防模型排查问题时幻觉乱猜路径（如 `../.env`）导致密钥上传云端，或被第三方代码注释里的恶意指令（Indirect Prompt Injection）诱导读取系统敏感文件（如 `~/.ssh/id_rsa`）。
+     - **怎么防**：禁用脆弱的 `".." in path` 或 `startswith()` 字符串匹配（`Path("D:/repo") / "C:/Windows/win.ini"` 会直接丢弃左侧根目录，`D:\repo_evil` 会绕过前缀检查）；必须先 `resolve()` 物理展开，再用 `target.relative_to(root)` 按目录层级校验 + `.h/.cpp` 后缀白名单。
+  2. **有界（Bounded —— 锁死容量边界）**：
+     - **防什么**：防模型随手传 `end_line=99999` 读进万行巨型头文件，导致 ① 单次返回值撑爆 Context Window 或挤干输出预算；② 无关代码稀释注意力引发“中间迷失（Lost in the Middle）”；③ 大体积返回躺在多轮 `History` 中反复重传产生高额 Token 税。
+     - **怎么防**：强制 `max_span=40` / `max_results=20` 硬限幅，逼迫 Agent 像人类调试一样“先 grep 定位行号，再按需分页精读”。
 
 - **上层规则**：`万物` → 同时具备 **【`resolve()` 物理规范化（Path Canonicalization）后的根目录作用域校验 + 单次输出体积硬上限 `max_span`】** = `A`；缺一 = `非 A`。
 - **下层正负例**：
