@@ -20,7 +20,21 @@ def detect_incident(session_lines: list[str], tail_n: int = 4) -> IncidentDigest
     - 空日志（Empty Log）：0 行有效输入，须兜底防 IndexError；tail_n=0 时须防 cleaned[-0:] 返回全表。
     """
     # TODO: 过滤空行，处理 ERROR 优先分支与无 ERROR 静默卡死分支
-    raise NotImplementedError("请打开 exercise.py 完成今日练习")
+    # 定义变量
+    # 扫描数据
+    cleaned = [line.strip() for line in session_lines if line.strip()]
+    tail_lines = cleaned[-tail_n:] if tail_n > 0 else []
+
+    errors = [line for line in cleaned if "[ERROR]" in line]
+    if errors:
+        return IncidentDigest(has_error=True, is_silent_hang=False,anchor_line=errors[0], tail_lines=tail_lines)
+
+    if cleaned and "handoff finished cleanly" not in cleaned[-1]:
+        return IncidentDigest(has_error=False, is_silent_hang=True, anchor_line=cleaned[-1], tail_lines=tail_lines)
+
+    return IncidentDigest(has_error=False, is_silent_hang=False, anchor_line="", tail_lines=tail_lines)
+
+
 
 
 if __name__ == "__main__":

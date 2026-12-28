@@ -1,6 +1,6 @@
 # Day 02：正则命名捕获与 dataclass —— 日志行转强类型结构体
 
-> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day02_log_line_regex/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 1 章后半（判别 vs 生成）
+> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day02_log_line_regex/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 1 章后半（判别 vs 生成）👉 [渐构精读](file:///d:/Antigravity/Agent/days/day02_log_line_regex/day02_图解大模型_渐构精读.md)
 
 **目标**：用**命名捕获组（Named Capturing Group）**与**数据类（Dataclass）**将纯文本行拆成 `ParsedLog`（`line_no`/`pid`/`level`/`tag`/`message`），供后续会话切分和源码反查使用。
 - **项目拼装位置**：对应 [src/log_parser.py](file:///d:/Antigravity/Agent/src/log_parser.py) 的 `_parse_line`（接 Day 01 文件流 → 产出 `ParsedLog` 结构体序列 → 传给 Day 03 按 `PID` 状态机切分会话）。

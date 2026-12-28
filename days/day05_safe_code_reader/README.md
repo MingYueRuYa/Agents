@@ -1,6 +1,6 @@
 # Day 05：Agent 工具安全边界 —— 防越界 C++ 源码读取与搜索
 
-> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day05_safe_code_reader/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 3 章前半（Transformer 数据流与上下文窗口）
+> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day05_safe_code_reader/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 3 章前半（Transformer 数据流与上下文窗口）👉 [渐构精读](file:///d:/Antigravity/Agent/days/day05_safe_code_reader/day05_图解大模型_渐构精读.md)
 
 **目标**：实现第 ② 层读代码工具 `safe_read_cpp` 与 `search_cpp_keyword`，防止模型路径穿越（Path Traversal）越界读系统文件或一次读爆 Token 额度。
 - **项目拼装位置**：对应 [src/code_tools.py](file:///d:/Antigravity/Agent/src/code_tools.py) 的 `read_code` 与 `grep_code`（今天先造好本地安全函数 → **第 2 周 Day 09–10 直接把它包装成 Tool Schema 挂进 Agent 循环供大模型自主调用**！）。

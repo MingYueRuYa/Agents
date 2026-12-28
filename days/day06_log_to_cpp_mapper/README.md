@@ -1,6 +1,6 @@
 # Day 06：核心难点突破 —— C++ LOG 格式化模板转正则反查源码
 
-> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day06_log_to_cpp_mapper/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 3 章后半（自注意力与 KV Cache，跳过公式）
+> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day06_log_to_cpp_mapper/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 3 章后半（自注意力与 KV Cache，跳过公式）👉 [渐构精读](file:///d:/Antigravity/Agent/days/day06_log_to_cpp_mapper/day06_图解大模型_渐构精读.md)
 
 **目标**：把编译期 `printf` 格式化模板（Format Template，如 `hr=0x%08X`）自动转成正则，建立运行时日志 → `.cpp` 文件行号的确定性索引（0 Token）。
 - **项目拼装位置**：对应 [src/code_tools.py](file:///d:/Antigravity/Agent/src/code_tools.py) 最核心的 `match_log_to_source`（接 Day 04 的日志 `anchor_line` → 定位 `.cpp` 行号传给 Day 05 `safe_read_cpp` 读出上下文 → **第 2 周 Day 10 Agent 第一步就会调它**！）。

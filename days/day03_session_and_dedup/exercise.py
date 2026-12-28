@@ -31,7 +31,7 @@ def _update_flags(
     clean_end_marker: str,
     abort_end_marker: str,
 ) -> None:
-    if "[ERROR]" in line or "[FATAL]" in line:
+    if _is_error_line(line):
         bucket.has_error = True
 
     if clean_end_marker and clean_end_marker in line:
@@ -83,8 +83,8 @@ def slice_latest_launch(
 
     for sess in reversed(sessions):
         if sess.status != "CLOSED_CLEAN" or sess.has_error:
-            return list[sess.lines]
-    return list[sessions[:-1].lines]
+            return list(sess.lines)
+    return list(sessions[:-1].lines)
 
 def collapse_repeats(lines: list[str]) -> list[str]:
     """保因果序去重（Order-Preserving Deduplication）：合并去掉时间戳后连续紧邻相同的日志行，重复超过 1 次时追加 ' (xN)'。

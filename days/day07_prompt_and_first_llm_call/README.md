@@ -1,6 +1,6 @@
 # Day 07：第一次调用大模型 API —— 组装 messages 与诊断 Prompt
 
-> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day07_prompt_and_first_llm_call/exercise.py) → 10m 验收与周复盘 ｜ **阅读**：《图解大模型》第 6 章前半（提示结构、角色与采样参数）
+> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day07_prompt_and_first_llm_call/exercise.py) → 10m 验收与周复盘 ｜ **阅读**：《图解大模型》第 6 章前半（提示结构、角色与采样参数）👉 [渐构精读](file:///d:/Antigravity/Agent/days/day07_prompt_and_first_llm_call/day07_图解大模型_渐构精读.md)
 
 **目标**：按事实统一的 OpenAI 兼容 `/chat/completions` 协议构造 `messages` 请求体（Payload），通过**依赖注入（Dependency Injection）** `send_fn` 实现 0 成本离线单元测试（Unit Test）。
 - **项目拼装位置（两周交接桥梁）**：对应 [src/llm_client.py](file:///d:/Antigravity/Agent/src/llm_client.py) —— 首次把 **Day 03/04 降噪日志 + Day 05/06 查出的 C++ 源码** 打包发给大模型！但今天仍是**人手喂死代码的单次问答**，下周 [WEEK02.md](file:///d:/Antigravity/Agent/WEEK02.md) 将把它升级为：**强契约 JSON 报告（Day 08）+ 模型自己循环调 Day 05/06 工具翻代码（Day 09–10）+ 查运维库（Day 11）+ 日志脱敏护栏（Day 12）+ 批量日志 Eval（Day 13–14）**。

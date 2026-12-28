@@ -1,6 +1,6 @@
 # Day 09：函数调用（Function Calling）（上）—— 工具 Schema 与安全分发器
 
-> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day09_tool_schema_and_dispatch/exercise.py) → 10m 验收 ｜ **阅读**：Anthropic《Building Effective Agents》前半（Workflow vs Agent 与 ACI 工具防呆设计）
+> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day09_tool_schema_and_dispatch/exercise.py) → 10m 验收 ｜ **阅读**：Anthropic《Building Effective Agents》前半（Workflow vs Agent 与 ACI 工具防呆设计）👉 [渐构精读](file:///d:/Antigravity/Agent/days/day09_tool_schema_and_dispatch/day09_图解大模型_渐构精读.md)
 
 **目标**：掌握 **函数调用（Function Calling / Tool Calling）** 协议本质与 **ACI 工具接口设计**，编写工具 JSON Schema 与可促模型自愈的安全分发器 `dispatch_tool`。
 - **承接第 1 周 → 项目拼装位置**：把你在 **Day 05 写好的 `safe_read_cpp`（读本机 C++ 源码）** 和 **Day 06 `find_matching_macro`（日志反查源码行）** 真正暴露给大模型！对应 [src/agent.py](file:///d:/Antigravity/Agent/src/agent.py) 的工具声明与本地路由分发层。

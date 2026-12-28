@@ -1,6 +1,6 @@
 # Day 12：工程安全护栏（Guardrails）—— 日志隐私脱敏与重复调用拦截
 
-> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day12_guardrails_and_masking/exercise.py) → 10m 验收 ｜ **阅读**：OpenAI《A Practical Guide to Building Agents》前半（多层护栏与工具风险分层）
+> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day12_guardrails_and_masking/exercise.py) → 10m 验收 ｜ **阅读**：OpenAI《A Practical Guide to Building Agents》前半（多层护栏与工具风险分层）👉 [渐构精读](file:///d:/Antigravity/Agent/days/day12_guardrails_and_masking/day12_图解大模型_渐构精读.md)
 
 **目标**：建立生产级 Agent 安全纵深——实现**个人身份信息脱敏（PII Redaction）**防日志隐私外泄 + **规范化幂等去重（Canonical Deduplication）**防 Agent 鬼打墙刷爆工具。
 - **承接第 1 周 → 项目拼装位置**：直接加固第 1 周的两处隐患——① 在 **Day 01~04 日志摘要**发往 Day 07 公网 API 前，擦除 `C:\Users\玩家真名\AppData\...`、内网 IP 与 `token=`（同时保留 `AppData` vs `Program Files` 权限排障目录拓扑！）；② 在 **Day 09–10 分发器**前拦截模型死循环重复调 **Day 05 `read_code`**。

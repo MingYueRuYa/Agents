@@ -1,6 +1,6 @@
 # Day 14：第 2 周毕业实战 —— 构造第 5 号新故障并用完整 Agent 自动破案
 
-> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day14_capstone_custom_fault/exercise.py) → 10m 验收与两周总复盘 ｜ **阅读**：Chip Huyen《AI工程：大模型应用开发实战》导论（AI 系统护城河与数据飞轮）
+> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day14_capstone_custom_fault/exercise.py) → 10m 验收与两周总复盘 ｜ **阅读**：Chip Huyen《AI工程：大模型应用开发实战》导论（AI 系统护城河与数据飞轮）👉 [渐构精读](file:///d:/Antigravity/Agent/days/day14_capstone_custom_fault/day14_图解大模型_渐构精读.md)
 
 **目标**：在不修改 [src/agent.py](file:///d:/Antigravity/Agent/src/agent.py) 一行源码的前提下，构造从未在样本日志出现过的第 5 号故障（缺 `vcruntime140.dll`, `err_code=3001`），验证三层架构自主泛化破案！
 - **承接第 1~2 周 → 14 天总合龙**：你亲手构造一份全新 `.log` 文件喂给 [main.py](file:///d:/Antigravity/Agent/main.py) / `DiagnosisAgent`，亲眼见证 14 天所有零件自动咬合：**Day 01~04 状态机切分抽报错 → Day 06 正则自动命中从未测过的 `src/patch_verifier.cpp` → Day 05 读出 `CheckRuntimeDll` 源码 → Day 11 召回 `KB-005` → Day 08 渲染出完整证据链报告**！

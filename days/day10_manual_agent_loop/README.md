@@ -1,6 +1,6 @@
 # Day 10：函数调用（Function Calling）（下）—— 手写 30 行 Agent Loop
 
-> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day10_manual_agent_loop/exercise.py) → 10m 验收 ｜ **阅读**：Anthropic《Building Effective Agents》后半 ＋《图解大模型》第 7 章（工具与 Agent）
+> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day10_manual_agent_loop/exercise.py) → 10m 验收 ｜ **阅读**：Anthropic《Building Effective Agents》后半 ＋《图解大模型》第 7 章（工具与 Agent）👉 [渐构精读](file:///d:/Antigravity/Agent/days/day10_manual_agent_loop/day10_图解大模型_渐构精读.md)
 
 **目标**：撕开重型编排框架的神秘面纱——用 30 行原生循环写出 [src/agent.py](file:///d:/Antigravity/Agent/src/agent.py) 核心的**有界智能体循环（Bounded Agentic Loop）**。
 - **承接第 1 周 → 项目拼装位置**：**第 1 周所有零件今天正式联动运转！** 输入 **Day 04 捕获的 `case3` 静默卡死日志锚点** → 循环第 1 步模型自动调 **Day 06 `match_log_to_source`** 查出 `game_launcher.cpp:12` → 第 2 步自动调 **Day 05 `read_code`** 读出第 12~32 行看见 `WaitForSingleObject(..., INFINITE)` → 第 3 步输出根因！

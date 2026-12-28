@@ -1,6 +1,6 @@
 # Day 13：AI 应用的单元测试 —— 自动化评测器（Automated Evaluation, Eval）
 
-> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day13_automated_eval/exercise.py) → 10m 验收 ｜ **阅读**：OpenAI《A Practical Guide to Building Agents》后半（验证闭环、轨迹评测与失败降级）
+> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day13_automated_eval/exercise.py) → 10m 验收 ｜ **阅读**：OpenAI《A Practical Guide to Building Agents》后半（验证闭环、轨迹评测与失败降级）👉 [渐构精读](file:///d:/Antigravity/Agent/days/day13_automated_eval/day13_图解大模型_渐构精读.md)
 
 **目标**：掌握区分“API 调包侠”与“资深 AI 工程师”的分水岭——编写 [eval/run_eval.py](file:///d:/Antigravity/Agent/eval/run_eval.py) 同款多维正交评测器，建立**评估驱动开发（Evaluation-Driven Development, EDD）**闭环。
 - **承接第 1 周 → 项目拼装位置**：把 `sample_logs/case1~4.log` 全部跑过一遍 **Day 01~12 拼出来的完整日志诊断管线**，再自动读取 **Day 08 结构化报告**里的 `cited_files` 和 `category`，硬核检验它到底有没有找对 `src/game_launcher.cpp` / `render_init.cpp` 等真实 C++ 故障文件！

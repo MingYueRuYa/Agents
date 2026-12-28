@@ -1,6 +1,6 @@
 # Day 08：结构化输出（Structured Output）—— 鲁棒提取与校验 JSON 报告
 
-> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day08_structured_json_output/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 6 章后半（格式约束、思维链 CoT 与降幻觉）
+> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day08_structured_json_output/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 6 章后半（格式约束、思维链 CoT 与降幻觉）👉 [渐构精读](file:///d:/Antigravity/Agent/days/day08_structured_json_output/day08_图解大模型_渐构精读.md)
 
 **目标**：实现第 ③ 层报告解析器——把大模型回复变成下游代码、桌面 UI 跳转与 Eval 可直接消费的强契约对象 `SimpleReport`。
 - **承接第 1 周 → 项目拼装位置**：接过 **Day 07 `ask_llm` 返回的自然语言回复**，落地到 [src/report_schema.py](file:///d:/Antigravity/Agent/src/report_schema.py) —— 强制提取校验它定位出的 C++ `source_file`（如 `src/game_launcher.cpp`）与故障 `summary`，供桌面 UI 点击跳转源码及 **Day 13 自动化评测器**读取！

@@ -1,6 +1,6 @@
 # Day 03：上下文降噪（上）—— 会话切分与刷屏折叠
 
-> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day03_session_and_dedup/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 2 章前半（Token 分词）
+> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day03_session_and_dedup/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 2 章前半（Token 分词）👉 [渐构精读](file:///d:/Antigravity/Agent/days/day03_session_and_dedup/day03_图解大模型_渐构精读.md)
 
 **目标**：切掉 [case1_access_denied.log](file:///d:/Antigravity/Agent/sample_logs/case1_access_denied.log) 中昨天 `PID:3102` 的旧会话，并将连续 25 行刷屏 `WARN` 折叠为 1 行 `(x25)`（上下文工程 Context Engineering）。
 - **项目拼装位置**：对应 [src/log_parser.py](file:///d:/Antigravity/Agent/src/log_parser.py) 的 `extract_sessions` + `_collapse_repeats`（接 Day 02 行记录 → 产出高信噪比单次故障会话 → 传给 Day 04 抽定位锚点）。

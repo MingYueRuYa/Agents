@@ -1,6 +1,6 @@
 # Day 04：上下文降噪（下）—— 捕获“无报错静默卡死”现场
 
-> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day04_silent_hang_detector/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 2 章后半（Embedding 向量）
+> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day04_silent_hang_detector/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 2 章后半（Embedding 向量）👉 [渐构精读](file:///d:/Antigravity/Agent/days/day04_silent_hang_detector/day04_图解大模型_渐构精读.md)
 
 **目标**：应对 [case3_silent_hang.log](file:///d:/Antigravity/Agent/sample_logs/case3_silent_hang.log) 这类 **0 条 `ERROR`** 的**静默卡死（Silent Hang）**现场，以“是否到达正常完结里程碑”判定并锁定最后一行作源码锚点。
 - **项目拼装位置**：对应 [src/log_parser.py](file:///d:/Antigravity/Agent/src/log_parser.py) 的 `is_silent_hang` 与 `last_normal_log`（接 Day 03 目标会话 → 输出唯一定位锚点 `anchor_line` → 传给 Day 06 反查 C++ 源码、第 2 周 Day 10 驱动 Agent 追凶）。

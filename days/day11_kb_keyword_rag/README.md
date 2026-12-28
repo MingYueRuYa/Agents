@@ -1,6 +1,6 @@
 # Day 11：轻量 RAG 入门 —— 检索历史故障知识库补齐环境归因
 
-> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day11_kb_keyword_rag/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 8 章前半（语义搜索、分块与 RAG 基础流程）
+> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day11_kb_keyword_rag/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 8 章前半（语义搜索、分块与 RAG 基础流程）👉 [渐构精读](file:///d:/Antigravity/Agent/days/day11_kb_keyword_rag/day11_图解大模型_渐构精读.md)
 
 **目标**：为第 ② 层挂接 `search_known_issues`——结合 C++ 源码定位与 [known_issues.json](file:///d:/Antigravity/Agent/knowledge_base/known_issues.json) 运维知识库，补齐“杀软误杀、双显卡切换、运行库缺失”等代码外环境归因。
 - **承接第 1 周 → 项目拼装位置**：补齐 **Day 05–06 纯看 C++ 源码的盲区**（源码只看得到 `CreateProcessW` 返回 `win32_err=5`，看不到“昨晚某杀软更新误隔离了客户端”），落地到 [src/kb_search.py](file:///d:/Antigravity/Agent/src/kb_search.py)，作为第 4 把工具挂进 Day 10 的 Agent 循环。

@@ -26,35 +26,35 @@
 
 ### 第 1 周：Python 工程基础、日志降噪与源码反查核心（全景总览与自检：[WEEK01.md](file:///d:/Antigravity/Agent/WEEK01.md)）
 - [ ] **Day 01**｜[day01_python_for_cpp](file:///d:/Antigravity/Agent/days/day01_python_for_cpp/README.md)：用 `dict` 与列表推导式统计日志级别与报错行
-  - 📖 阅读（15m）：《图解大模型》**第 1 章**（前半：大模型全景直觉）
+  - 📖 阅读（15m）：《图解大模型》**第 1 章**（前半：大模型全景直觉）｜[渐构精读](file:///d:/Antigravity/Agent/days/day01_python_for_cpp/day01_图解大模型_渐构精读.md)
 - [ ] **Day 02**｜[day02_log_line_regex](file:///d:/Antigravity/Agent/days/day02_log_line_regex/README.md)：正则命名捕获与 `@dataclass` 解析日志结构体
-  - 📖 阅读（15m）：《图解大模型》**第 1 章**（后半：判别模型 vs 生成模型）
+  - 📖 阅读（15m）：《图解大模型》**第 1 章**（后半：判别模型 vs 生成模型）｜[渐构精读](file:///d:/Antigravity/Agent/days/day02_log_line_regex/day02_图解大模型_渐构精读.md)
 - [ ] **Day 03**｜[day03_session_and_dedup](file:///d:/Antigravity/Agent/days/day03_session_and_dedup/README.md)：上下文降噪（上）——切分最新启动会话 & 折叠刷屏警告
-  - 📖 阅读（15m）：《图解大模型》**第 2 章**（前半：**Token 分词**——看懂为何刷屏日志要先降噪）
+  - 📖 阅读（15m）：《图解大模型》**第 2 章**（前半：**Token 分词**——看懂为何刷屏日志要先降噪）｜[渐构精读](file:///d:/Antigravity/Agent/days/day03_session_and_dedup/day03_图解大模型_渐构精读.md)
 - [ ] **Day 04**｜[day04_silent_hang_detector](file:///d:/Antigravity/Agent/days/day04_silent_hang_detector/README.md)：上下文降噪（下）——捕获“无 ERROR 静默卡死”锚点
-  - 📖 阅读（15m）：《图解大模型》**第 2 章**（后半：**Embedding 向量**——只看图建立数字坐标直觉）
+  - 📖 阅读（15m）：《图解大模型》**第 2 章**（后半：**Embedding 向量**——只看图建立数字坐标直觉）｜[渐构精读](file:///d:/Antigravity/Agent/days/day04_silent_hang_detector/day04_图解大模型_渐构精读.md)
 - [ ] **Day 05**｜[day05_safe_code_reader](file:///d:/Antigravity/Agent/days/day05_safe_code_reader/README.md)：Agent 工具安全边界——拦截 `../` 越界与行数限幅
-  - 📖 阅读（15m）：《图解大模型》**第 3 章**（前半：Transformer 输入输出流与上下文窗口）
+  - 📖 阅读（15m）：《图解大模型》**第 3 章**（前半：Transformer 输入输出流与上下文窗口）｜[渐构精读](file:///d:/Antigravity/Agent/days/day05_safe_code_reader/day05_图解大模型_渐构精读.md)
 - [ ] **Day 06**｜[day06_log_to_cpp_mapper](file:///d:/Antigravity/Agent/days/day06_log_to_cpp_mapper/README.md)：核心难点突破——将 C++ `LOG_xxx("%s %08X")` 转正则反查源码
-  - 📖 阅读（15m）：《图解大模型》**第 3 章**（后半：自注意力与 KV Cache 直觉，跳过公式）
+  - 📖 阅读（15m）：《图解大模型》**第 3 章**（后半：自注意力与 KV Cache 直觉，跳过公式）｜[渐构精读](file:///d:/Antigravity/Agent/days/day06_log_to_cpp_mapper/day06_图解大模型_渐构精读.md)
 - [ ] **Day 07**｜[day07_prompt_and_first_llm_call](file:///d:/Antigravity/Agent/days/day07_prompt_and_first_llm_call/README.md)：第一次调用大模型 API——组装 `messages` 与诊断 System Prompt
-  - 📖 阅读（15m）：《图解大模型》**第 6 章**（前半：提示结构、角色与采样参数）
+  - 📖 阅读（15m）：《图解大模型》**第 6 章**（前半：提示结构、角色与采样参数）｜[渐构精读](file:///d:/Antigravity/Agent/days/day07_prompt_and_first_llm_call/day07_图解大模型_渐构精读.md)
 
 ### 第 2 周：结构化输出、手写 Agent 循环、RAG、护栏与 Eval（全景总览与自检：[WEEK02.md](file:///d:/Antigravity/Agent/WEEK02.md)）
 - [ ] **Day 08**｜[day08_structured_json_output](file:///d:/Antigravity/Agent/days/day08_structured_json_output/README.md)：结构化输出——从模型回复中鲁棒提取与校验 JSON 报告
-  - 📖 阅读（15m）：《图解大模型》**第 6 章**（后半：格式约束、思维链 CoT 与降幻觉）
+  - 📖 阅读（15m）：《图解大模型》**第 6 章**（后半：格式约束、思维链 CoT 与降幻觉）｜[渐构精读](file:///d:/Antigravity/Agent/days/day08_structured_json_output/day08_图解大模型_渐构精读.md)
 - [ ] **Day 09**｜[day09_tool_schema_and_dispatch](file:///d:/Antigravity/Agent/days/day09_tool_schema_and_dispatch/README.md)：Function Calling（上）——定义工具 JSON Schema 与防崩分发器
-  - 📖 阅读（15m）：Anthropic **《Building Effective Agents》**（前半：Workflow vs Agent 与工具设计）
+  - 📖 阅读（15m）：Anthropic **《Building Effective Agents》**（前半：Workflow vs Agent 与工具设计）＋《图解大模型》第 7 章前半｜[渐构精读](file:///d:/Antigravity/Agent/days/day09_tool_schema_and_dispatch/day09_图解大模型_渐构精读.md)
 - [ ] **Day 10**｜[day10_manual_agent_loop](file:///d:/Antigravity/Agent/days/day10_manual_agent_loop/README.md)：Function Calling（下）——手写 30 行 `while` 循环跑通多步 Agent
-  - 📖 阅读（15m）：Anthropic **《Building Effective Agents》**（后半：组合模式与最简循环）＋速览《图解大模型》**第 7 章**（工具与 Agent 小节）
+  - 📖 阅读（15m）：Anthropic **《Building Effective Agents》**（后半：组合模式与最简循环）＋速览《图解大模型》**第 7 章**（工具与 Agent 小节）｜[渐构精读](file:///d:/Antigravity/Agent/days/day10_manual_agent_loop/day10_图解大模型_渐构精读.md)
 - [ ] **Day 11**｜[day11_kb_keyword_rag](file:///d:/Antigravity/Agent/days/day11_kb_keyword_rag/README.md)：轻量 RAG 入门——检索历史故障知识库补齐环境归因
-  - 📖 阅读（15m）：《图解大模型》**第 8 章**（前半：语义搜索与 RAG 基础流程）
+  - 📖 阅读（15m）：《图解大模型》**第 8 章**（前半：语义搜索与 RAG 基础流程）｜[渐构精读](file:///d:/Antigravity/Agent/days/day11_kb_keyword_rag/day11_图解大模型_渐构精读.md)
 - [ ] **Day 12**｜[day12_guardrails_and_masking](file:///d:/Antigravity/Agent/days/day12_guardrails_and_masking/README.md)：工程安全护栏——日志路径/IP/Token 脱敏与重复调用拦截
-  - 📖 阅读（15m）：OpenAI **《A Practical Guide to Building Agents》**（前半：Guardrails 护栏与风险分层）
+  - 📖 阅读（15m）：OpenAI **《A Practical Guide to Building Agents》**（前半：Guardrails 护栏与风险分层）＋《AI工程》5.3 节｜[渐构精读](file:///d:/Antigravity/Agent/days/day12_guardrails_and_masking/day12_图解大模型_渐构精读.md)
 - [ ] **Day 13**｜[day13_automated_eval](file:///d:/Antigravity/Agent/days/day13_automated_eval/README.md)：AI 应用的单元测试——编写自动化评测器（Eval）量化准确率
-  - 📖 阅读（15m）：OpenAI **《A Practical Guide to Building Agents》**（后半：人工接管、失败处理与验证闭环）
+  - 📖 阅读（15m）：OpenAI **《A Practical Guide to Building Agents》**（后半：人工接管、失败处理与验证闭环）＋《图解大模型》8.2/12.4 评估｜[渐构精读](file:///d:/Antigravity/Agent/days/day13_automated_eval/day13_图解大模型_渐构精读.md)
 - [ ] **Day 14**｜[day14_capstone_custom_fault](file:///d:/Antigravity/Agent/days/day14_capstone_custom_fault/README.md)：第 2 周毕业实战——构造第 5 号新故障并用完整 Agent 自动破案
-  - 📖 阅读（15m）：复盘第 1–2 周笔记，并将《AI工程：大模型应用开发实战》（Chip Huyen）放到案头，第 15 天起按需查读 Eval / RAG / 部署章
+  - 📖 阅读（15m）：复盘第 1–2 周笔记，并将《AI工程：大模型应用开发实战》（Chip Huyen）放到案头，第 15 天起按需查读 Eval / RAG / 部署章｜[渐构精读](file:///d:/Antigravity/Agent/days/day14_capstone_custom_fault/day14_图解大模型_渐构精读.md)
 
 > 通关 Day 14 后，可仿照 `days/dayXX_*` 的四件套结构继续按天扩展 `day15+`：
 > - **Day 15**｜FastAPI SSE 接口｜📖 顺读《图解大模型》**第 9 章**（前半：多模态大模型直觉）

@@ -1,6 +1,6 @@
 # Day 01：C++ 转 Python 速通 —— 字典与列表推导式统计日志
 
-> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day01_python_for_cpp/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 1 章前半（全景直觉）
+> **60m 节奏**：15m 原理 → 35m [exercise.py](file:///d:/Antigravity/Agent/days/day01_python_for_cpp/exercise.py) → 10m 验收 ｜ **阅读**：《图解大模型》第 1 章前半（全景直觉）👉 [渐构精读](file:///d:/Antigravity/Agent/days/day01_python_for_cpp/day01_图解大模型_渐构精读.md)
 
 **目标**：实现第 ① 层日志预处理（Log Preprocessing，0 Token）——统计 `INFO`/`WARN`/`ERROR` 数量并提取报错行，避免把刷屏日志全喂给大模型。
 - **项目拼装位置**：对应 [src/log_parser.py](file:///d:/Antigravity/Agent/src/log_parser.py) 入口体检（磁盘 `.log` → 级别统计与首条报错流式提取 → 传给 Day 02 拆结构体）。
